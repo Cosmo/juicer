@@ -128,10 +128,7 @@ struct ParserTests {
         \t\t"com.example.old" => true
         \t}
         """
-        #expect(Engine.parseDisabled(output, label: "com.apple.photoanalysisd"))
-        #expect(!Engine.parseDisabled(output, label: "com.docker.helper"))
-        #expect(Engine.parseDisabled(output, label: "com.example.old"))
-        #expect(!Engine.parseDisabled(output, label: "com.apple.missing"))
+        #expect(Engine.parseDisabled(output) == ["com.apple.photoanalysisd", "com.example.old"])
     }
 
     @Test func adminScriptReportsEveryCommand() {

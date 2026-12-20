@@ -150,6 +150,8 @@ enum Requirement: Sendable {
     case sleep
     /// Apple Intelligence runs only on Apple silicon Macs.
     case appleSilicon
+    /// Only where Apple Intelligence can't run, so its idle services are of no use.
+    case noAppleSilicon
 }
 
 enum PrefValue: Codable, Hashable, Sendable {
@@ -230,7 +232,8 @@ enum Mechanism: Sendable {
     case prefs([PrefKey])
     case pmset([PmsetSetting])
     case spotlightIndexing
-    case launchAgent(String)
+    /// User launch agents, disabled in the user's launchd domain. The switch is on when all of them are disabled.
+    case launchAgents([String])
     case timeMachine
     case solidWallpaper(String)
     case display(DisplayGoal)
@@ -260,7 +263,7 @@ struct Switch: Identifiable, Sendable {
         switch mechanism {
         case .prefs(let keys): keys.contains(where: \.needsAdmin)
         case .pmset, .spotlightIndexing, .timeMachine: true
-        case .launchAgent, .solidWallpaper, .display, .settingsPane: false
+        case .launchAgents, .solidWallpaper, .display, .settingsPane: false
         }
     }
 

@@ -61,8 +61,9 @@ struct Engine: Sendable {
         case .spotlightIndexing:
             guard let enabled = spotlightEnabled() else { return .unknown("Spotlight's state couldn't be read.") }
             return enabled ? .off : .on
-        case .launchAgent(let label):
-            return launchAgentDisabled(label) ? .on : .off
+        case .launchAgents(let labels):
+            let disabled = disabledAgents()
+            return installedAgents(labels).allSatisfy(disabled.contains) ? .on : .off
         case .timeMachine:
             return timeMachineEnabled() ? .off : .on
         case .solidWallpaper:
@@ -86,6 +87,8 @@ struct Engine: Sendable {
                   pmsetValues()[main.name] != nil else { return "This computer doesn't have this sleep setting." }
         case .appleSilicon:
             if !platform.cpuBrand().hasPrefix("Apple") { return "Apple Intelligence needs a Mac with Apple silicon." }
+        case .noAppleSilicon:
+            if platform.cpuBrand().hasPrefix("Apple") { return "This Mac can use Apple Intelligence. Turn it off in System Settings instead." }
         }
         switch item.mechanism {
         case .solidWallpaper(let file):
@@ -95,6 +98,8 @@ struct Engine: Sendable {
             if !Self.satisfies(goal, info), Self.mode(for: goal, info) == nil { return "The display has no suitable mode." }
         case .timeMachine:
             if timeMachineAutoBackup() == nil { return "Time Machine isn't set up." }
+        case .launchAgents(let labels):
+            if installedAgents(labels).isEmpty { return "These services aren't part of this version of macOS." }
         default: break
         }
         return nil
@@ -111,8 +116,9 @@ struct Engine: Sendable {
             return .pmset(Dictionary(uniqueKeysWithValues: settings.compactMap { s in current[s.name].map { (s.name, $0) } }))
         case .spotlightIndexing:
             return spotlightEnabled().map(SavedValue.enabled)
-        case .launchAgent(let label):
-            return .enabled(!launchAgentDisabled(label))
+        case .launchAgents(let labels):
+            let disabled = disabledAgents()
+            return .disabledAgents(labels.filter(disabled.contains))
         case .timeMachine:
             return .enabled(timeMachineEnabled())
         case .solidWallpaper:
@@ -138,12 +144,15 @@ struct Engine: Sendable {
             return [.command(Self.pmset(present.map { ($0.name, $0.value) }))]
         case .spotlightIndexing:
             return [.command(Command(executable: "/usr/bin/mdutil", arguments: ["-a", "-i", "off"], admin: true))]
-        case .launchAgent(let label):
-            let target = "gui/\(platform.userID)/\(label)"
-            return [
-                .command(Command(executable: "/bin/launchctl", arguments: ["disable", target])),
-                .command(Command(executable: "/bin/launchctl", arguments: ["bootout", target], mayFail: true)),
-            ]
+        case .launchAgents(let labels):
+            return installedAgents(labels).flatMap { label -> [Step] in
+                let target = "gui/\(platform.userID)/\(label)"
+                return [
+                    .command(Command(executable: "/bin/launchctl", arguments: ["disable", target])),
+                    // Fails when the agent isn't running, which is fine.
+                    .command(Command(executable: "/bin/launchctl", arguments: ["bootout", target], mayFail: true)),
+                ]
+            }
         case .timeMachine:
             return [.command(Command(executable: "/usr/bin/tmutil", arguments: ["disable"], admin: true))]
         case .solidWallpaper(let file):
@@ -178,10 +187,13 @@ struct Engine: Sendable {
             return .success([])
         case (.spotlightIndexing, _):
             return .success([.command(Command(executable: "/usr/bin/mdutil", arguments: ["-a", "-i", "on"], admin: true))])
-        case (.launchAgent, .enabled(false)):
+        case (.launchAgents, .enabled(false)):
+            // Saved by an earlier version for a single agent that was already disabled.
             return .success([])
-        case (.launchAgent(let label), _):
-            return .success([.command(Command(executable: "/bin/launchctl", arguments: ["enable", "gui/\(platform.userID)/\(label)"]))])
+        case (.launchAgents(let labels), .disabledAgents(let alreadyDisabled)):
+            return .success(enableSteps(labels.filter { !alreadyDisabled.contains($0) }))
+        case (.launchAgents(let labels), _):
+            return .success(enableSteps(labels))
         case (.timeMachine, .enabled(true)):
             return .success([.command(Command(executable: "/usr/bin/tmutil", arguments: ["enable"], admin: true))])
         case (.timeMachine, .enabled(false)):
@@ -361,17 +373,30 @@ struct Engine: Sendable {
         return nil
     }
 
-    func launchAgentDisabled(_ label: String) -> Bool {
-        Self.parseDisabled(shell.run("/bin/launchctl", ["print-disabled", "gui/\(platform.userID)"]).stdout, label: label)
+    /// Agents whose plist is installed. A disabled agent isn't loaded, so `launchctl print` can't find it.
+    func installedAgents(_ labels: [String]) -> [String] {
+        labels.filter { platform.fileExists("/System/Library/LaunchAgents/\($0).plist") }
     }
 
-    static func parseDisabled(_ output: String, label: String) -> Bool {
+    func disabledAgents() -> Set<String> {
+        Self.parseDisabled(shell.run("/bin/launchctl", ["print-disabled", "gui/\(platform.userID)"]).stdout)
+    }
+
+    private func enableSteps(_ labels: [String]) -> [Step] {
+        labels.map { .command(Command(executable: "/bin/launchctl", arguments: ["enable", "gui/\(platform.userID)/\($0)"])) }
+    }
+
+    /// The labels `launchctl print-disabled` reports as disabled.
+    static func parseDisabled(_ output: String) -> Set<String> {
+        var disabled: Set<String> = []
         for line in output.split(separator: "\n") {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
-            guard trimmed.hasPrefix("\"\(label)\"") else { continue }
-            return trimmed.hasSuffix("disabled") || trimmed.hasSuffix("true")
+            guard trimmed.hasPrefix("\""), let end = trimmed.dropFirst().firstIndex(of: "\"") else { continue }
+            if trimmed.hasSuffix("disabled") || trimmed.hasSuffix("true") {
+                disabled.insert(String(trimmed[trimmed.index(after: trimmed.startIndex)..<end]))
+            }
         }
-        return false
+        return disabled
     }
 
     func timeMachineEnabled() -> Bool { timeMachineAutoBackup() == true }

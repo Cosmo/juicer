@@ -73,6 +73,36 @@ struct EngineStateTests {
         #expect(await engine.state(of: Catalog.item("photos-analysis-off")!) == .on)
     }
 
+    @Test func agentGroupIsOnOnlyWhenEveryAgentIsDisabled() async {
+        let platform = FakePlatform()
+        let engine = Engine(platform: platform)
+        let item = Catalog.item("ai-services-off")!
+        platform.fakeShell.respond("/bin/launchctl print-disabled gui/501", .ok("""
+        disabled services = {
+        \t\t"com.apple.intelligenceplatformd" => disabled
+        \t\t"com.apple.intelligenceflowd" => enabled
+        \t}
+        """))
+        #expect(await engine.state(of: item) == .off)
+
+        let all = ["intelligenceplatformd", "intelligencetasksd", "generativeexperiencesd", "intelligenceflowd", "intelligencecontextd", "visualintelligenced"]
+        platform.fakeShell.respond("/bin/launchctl print-disabled gui/501",
+                                   .ok(all.map { "\t\t\"com.apple.\($0)\" => disabled" }.joined(separator: "\n")))
+        #expect(await engine.state(of: item) == .on)
+    }
+
+    @Test func aiServicesOnlyWithoutAppleSilicon() async {
+        let platform = FakePlatform()
+        let engine = Engine(platform: platform)
+        let item = Catalog.item("ai-services-off")!
+        #expect(await engine.state(of: item) == .off)
+        platform.brand = "Apple M5 Max"
+        guard case .unavailable = await engine.state(of: item) else {
+            Issue.record("expected unavailable on Apple silicon")
+            return
+        }
+    }
+
     @Test func timeMachineNeedsSetup() async {
         let platform = FakePlatform()
         let engine = Engine(platform: platform)
@@ -165,6 +195,36 @@ struct EngineApplyTests {
         #expect(engine.revertSteps(Catalog.item("hibernation-off")!, saved: nil) == .failure(.nothingSaved))
         #expect(engine.revertSteps(Catalog.item("display-integer-scale")!, saved: nil) == .failure(.nothingSaved))
         #expect(engine.revertSteps(Catalog.item("spotlight-index-off")!, saved: .enabled(false)) == .success([]))
+    }
+
+    @Test func agentGroupRevertKeepsAgentsThatWereAlreadyDisabled() async throws {
+        let platform = FakePlatform()
+        platform.fakeShell.respond("/bin/launchctl print-disabled gui/501", .ok("\t\t\"com.apple.sirittsd\" => disabled\n"))
+        let engine = Engine(platform: platform)
+        let store = temporaryStore()
+        let item = Catalog.item("siri-services-off")!
+
+        let report = await engine.apply([Change(id: item.id, turnOn: true)], store: store)
+        #expect(report.outcomes[item.id] == .done)
+        #expect(await store.value(for: item.id) == .disabledAgents(["com.apple.sirittsd"]))
+        let calls = platform.fakeShell.recordedCalls
+        #expect(calls.contains("/bin/launchctl disable gui/501/com.apple.campo"))
+        #expect(calls.contains("/bin/launchctl bootout gui/501/com.apple.campo"))
+
+        let revert = engine.revertSteps(item, saved: await store.value(for: item.id))
+        let enabled = (try? revert.get())?.compactMap { step -> String? in
+            if case .command(let command) = step { return command.arguments.last }
+            return nil
+        }
+        #expect(enabled == ["gui/501/com.apple.campo", "gui/501/com.apple.assistantd", "gui/501/com.apple.siriinferenced", "gui/501/com.apple.siriknowledged"])
+    }
+
+    @Test func singleAgentValuesFromEarlierVersionsStillRevert() {
+        let engine = Engine(platform: FakePlatform())
+        let item = Catalog.item("photos-analysis-off")!
+        #expect(engine.revertSteps(item, saved: .enabled(false)) == .success([]))
+        #expect(engine.revertSteps(item, saved: .enabled(true)) == .success([.command(Command(
+            executable: "/bin/launchctl", arguments: ["enable", "gui/501/com.apple.photoanalysisd"]))]))
     }
 
     @Test func pmsetSetsOnlyKeysThisMachineHas() async {

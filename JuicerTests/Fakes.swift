@@ -22,8 +22,8 @@ final class FakeShell: Shell, @unchecked Sendable {
         let line = Command(executable: executable, arguments: arguments).shellLine
         return lock.withLock {
             calls.append(line)
-            return responses[line] ?? (line.contains(" write ") || line.contains("killall") || line.contains(" delete ")
-                ? .ok() : .failure("not found"))
+            let changes = [" write ", "killall", " delete ", "launchctl disable ", "launchctl enable "]
+            return responses[line] ?? (changes.contains(where: line.contains) ? .ok() : .failure("not found"))
         }
     }
 

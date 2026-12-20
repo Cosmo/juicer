@@ -157,7 +157,7 @@ enum Catalog {
             saves: [.cpu, .io],
             savesDetail: "photoanalysisd can work for hours on a large library.",
             loses: "Faces, Memories and object search in Photos", risk: .medium, level: .max,
-            mechanism: .launchAgent("com.apple.photoanalysisd")),
+            mechanism: .launchAgents(["com.apple.photoanalysisd"])),
         Switch(
             id: "live-text-off", title: "Turn off Live Text", summary: "Stop recognising text in images.", category: .indexing,
             saves: [.cpu],
@@ -190,6 +190,29 @@ enum Catalog {
                 url: "x-apple.systempreferences:com.apple.Siri-Settings.extension",
                 instruction: "Turn off Apple Intelligence.")),
             requirement: .appleSilicon, unverified: true),
+        Switch(
+            id: "siri-services-off", title: "Stop Siri's background services", summary: "Siri and Siri AI stop running in the background.",
+            category: .assistants,
+            saves: [.memory, .cpu],
+            savesDetail: "Siri AI and its helpers keep running even when Siri is turned off. On a Pi 500+ they held about 340 MB and used 18 s of processor time at every start.",
+            loses: "Siri and Siri AI", risk: .medium, level: .lite,
+            mechanism: .launchAgents([
+                "com.apple.campo", "com.apple.assistantd", "com.apple.siriinferenced",
+                "com.apple.siriknowledged", "com.apple.sirittsd",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "ai-services-off", title: "Stop Apple Intelligence services", summary: "This computer can't use Apple Intelligence, but its services run anyway.",
+            category: .assistants,
+            saves: [.memory, .cpu],
+            savesDetail: "On a Pi 500+, six Apple Intelligence services held about 180 MB although Apple Intelligence isn't available there.",
+            loses: "Nothing on a computer without Apple Intelligence", risk: .low, level: .lite,
+            mechanism: .launchAgents([
+                "com.apple.intelligenceplatformd", "com.apple.intelligencetasksd", "com.apple.generativeexperiencesd",
+                "com.apple.intelligenceflowd", "com.apple.intelligencecontextd", "com.apple.visualintelligenced",
+            ]),
+            requirement: .noAppleSilicon,
+            note: "After turning this off again, the services start when you next log in."),
     ]
 
     // MARK: - Downloads, sync and analytics

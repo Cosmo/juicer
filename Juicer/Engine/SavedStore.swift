@@ -14,6 +14,8 @@ enum SavedValue: Codable, Hashable, Sendable {
     case pmset([String: Int])
     /// The feature was enabled: Spotlight indexing, Time Machine or a launch agent.
     case enabled(Bool)
+    /// The launch agents of a group that were already disabled before Juicer changed it.
+    case disabledAgents([String])
     case wallpapers([String])
     case displayMode(DisplayMode)
 }
