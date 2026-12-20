@@ -37,15 +37,28 @@ private struct PresetTile: View {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 3)
                     }
-                Text(preset.title)
-                    .font(.callout.weight(isSelected ? .semibold : .regular))
-                    .foregroundStyle(isSelected ? .primary : .secondary)
+                VStack(spacing: 1) {
+                    Text(preset.title)
+                        .font(.callout.weight(isSelected ? .semibold : .regular))
+                        .foregroundStyle(isSelected ? .primary : .secondary)
+                    Text(caption)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .help(preset.summary)
+    }
+
+    private var caption: String {
+        switch preset {
+        case .appleDefaults: "Full effects"
+        case .lite: "Flat look"
+        case .max: "Flat and quiet"
+        }
     }
 }
 
@@ -73,7 +86,14 @@ struct DesktopPreview: View {
                 }
 
                 window(size: size)
-                    .offset(x: size.width * (isPlain ? 0.16 : 0.3), y: size.height * 0.18)
+                    .offset(x: size.width * (isPlain ? 0.12 : 0.27), y: size.height * 0.18)
+
+                // Max is the only preset that stops search, Photos analysis and app downloads.
+                if preset != .max {
+                    backgroundWork
+                        .frame(width: size.width - 4, height: size.height, alignment: .topTrailing)
+                        .offset(y: size.height * 0.16)
+                }
 
                 dock(size: size)
                     .frame(width: size.width, height: size.height, alignment: .bottom)
@@ -100,13 +120,26 @@ struct DesktopPreview: View {
         }
     }
 
-    /// Fewer status items in the menu bar stand for fewer things running in the background.
-    private func menuBar(size: CGSize) -> some View {
-        let items = switch preset {
-        case .appleDefaults: 4
-        case .lite: 2
-        case .max: 1
+    /// Badges for the background work that keeps running: indexing, Photos analysis and downloads.
+    private var backgroundWork: some View {
+        VStack(spacing: 3) {
+            ForEach([("magnifyingglass", Color.gray), ("photo.fill", Color.pink), ("arrow.down", Color.green)], id: \.0) { symbol, color in
+                Circle()
+                    .fill(color.gradient)
+                    .frame(width: 12, height: 12)
+                    .overlay {
+                        Image(systemName: symbol)
+                            .font(.system(size: 6.5, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+                    .overlay { Circle().strokeBorder(.white.opacity(0.8), lineWidth: 1) }
+                    .shadow(color: .black.opacity(0.25), radius: 1, y: 0.5)
+            }
         }
+    }
+
+    private func menuBar(size: CGSize) -> some View {
+        let items = 3
         return HStack(spacing: 2.5) {
             Capsule().fill(Color.primary.opacity(0.5)).frame(width: 8, height: 2)
             Capsule().fill(Color.primary.opacity(0.3)).frame(width: 12, height: 2)
@@ -127,7 +160,7 @@ struct DesktopPreview: View {
     }
 
     private func window(size: CGSize) -> some View {
-        let width = size.width * 0.62
+        let width = size.width * 0.58
         let height = size.height * 0.5
         return VStack(spacing: 0) {
             HStack(spacing: 2) {
