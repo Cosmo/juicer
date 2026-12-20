@@ -37,6 +37,21 @@ struct EngineStateTests {
         #expect(await engine.state(of: Catalog.item("wake-on-network-off")!) == .on)
     }
 
+    @Test func eachPowerSwitchNeedsItsOwnSetting() async {
+        let platform = FakePlatform()
+        platform.fakeShell.respond("/usr/bin/pmset -g", .ok(piPmsetOutput))
+        let engine = Engine(platform: platform)
+        // standby 0 alone must not make "Skip hibernation" look available and on.
+        guard case .unavailable = await engine.state(of: Catalog.item("hibernation-off")!) else {
+            Issue.record("expected hibernation-off to be unavailable without hibernatemode")
+            return
+        }
+        #expect(await engine.state(of: Catalog.item("powernap-off")!) == .off)
+        #expect(await engine.state(of: Catalog.item("wake-on-network-off")!) == .off)
+        #expect(await engine.applySteps(Catalog.item("powernap-off")!) == [.command(Command(
+            executable: "/usr/bin/pmset", arguments: ["-a", "powernap", "0"], admin: true))])
+    }
+
     @Test func appleIntelligenceNeedsAppleSilicon() async {
         let platform = FakePlatform()
         let engine = Engine(platform: platform)

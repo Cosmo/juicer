@@ -54,7 +54,7 @@ enum Category: String, CaseIterable, Identifiable, Sendable {
         case .continuity:
             "These features may not work on a Raspberry Pi at all. Turning them off stops the services advertising and listening."
         case .power:
-            "Shown only when this Mac reports sleep settings."
+            "A switch is available only when this computer has that sleep setting."
         default:
             nil
         }

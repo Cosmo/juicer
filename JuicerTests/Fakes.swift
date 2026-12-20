@@ -97,3 +97,19 @@ Currently in use:
  powermode            0
  womp                 0
 """
+
+/// `pmset -g` on a Pi 500+ with macOS 27.2.1: no hibernatemode, but powernap and womp.
+let piPmsetOutput = """
+System-wide power settings:
+Currently in use:
+ powernap             1
+ womp                 1
+ networkoversleep     0
+ sleep                1 (sleep prevented by powerd, runningboardd)
+ Sleep On Power Button 1
+ ttyskeepawake        1
+ tcpkeepalive         1
+ disksleep            10
+ standby              0
+ displaysleep         10
+"""

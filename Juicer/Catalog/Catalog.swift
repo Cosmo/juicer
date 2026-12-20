@@ -19,23 +19,23 @@ enum Catalog {
             savesDetail: "No blur or redraws of what's behind windows, menus, the Dock and sidebars. The biggest single saving with Liquid Glass.",
             loses: "The translucent look", risk: .low, level: .lite,
             mechanism: .prefs([PrefKey(domain: "com.apple.universalaccess", key: "reduceTransparency", value: .bool(true))]),
-            followUp: .logOut, unverified: true,
-            note: "Writing this needs Full Disk Access for Juicer. Early macOS 26 releases ignored it."),
+            followUp: .logOut,
+            note: "If it doesn't change, allow Juicer in Full Disk Access. Early macOS 26 releases ignored it."),
         Switch(
             id: "reduce-motion", title: "Reduce motion", summary: "Use fades instead of zooming and sliding.", category: .visualEffects,
             saves: [.gpu],
             savesDetail: "Cross-fades instead of zooms and slides in Spaces, Mission Control and app launches.",
             loses: "Motion effects", risk: .low, level: .lite,
             mechanism: .prefs([PrefKey(domain: "com.apple.universalaccess", key: "reduceMotion", value: .bool(true))]),
-            followUp: .logOut, unverified: true,
-            note: "Writing this needs Full Disk Access for Juicer."),
+            followUp: .logOut,
+            note: "If it doesn't change, allow Juicer in Full Disk Access."),
         Switch(
             id: "no-wallpaper-tinting", title: "Turn off wallpaper tinting", summary: "Keep window backgrounds neutral instead of tinted by the wallpaper.", category: .visualEffects,
             saves: [.gpu],
             savesDetail: "Windows stop sampling the wallpaper colour.",
             loses: "Tinted window backgrounds", risk: .low, level: .lite,
             mechanism: .prefs([PrefKey(domain: "NSGlobalDomain", key: "AppleReduceDesktopTinting", value: .bool(true))]),
-            followUp: .relaunchApps, unverified: true),
+            followUp: .relaunchApps),
         Switch(
             id: "solid-wallpaper", title: "Use a plain colour wallpaper", summary: "Replace dynamic and video wallpapers with a solid colour.", category: .visualEffects,
             saves: [.gpu, .cpu, .io, .network],
@@ -57,15 +57,13 @@ enum Catalog {
             mechanism: .prefs([
                 PrefKey(domain: "com.apple.WindowManager", key: "StandardHideWidgets", value: .bool(true)),
                 PrefKey(domain: "com.apple.WindowManager", key: "StageManagerHideWidgets", value: .bool(true)),
-            ]),
-            unverified: true),
+            ])),
         Switch(
             id: "stage-manager-off", title: "Turn off Stage Manager", summary: "No live previews of window groups.", category: .visualEffects,
             saves: [.gpu],
             savesDetail: "No live window thumbnails.",
             loses: "Stage Manager", risk: .low, level: .lite,
-            mechanism: .prefs([PrefKey(domain: "com.apple.WindowManager", key: "GloballyEnabled", value: .bool(false))]),
-            unverified: true),
+            mechanism: .prefs([PrefKey(domain: "com.apple.WindowManager", key: "GloballyEnabled", value: .bool(false))])),
         Switch(
             id: "dock-magnification-off", title: "Turn off Dock magnification", summary: "Keep Dock icons the same size under the pointer.", category: .visualEffects,
             saves: [.gpu],
@@ -159,9 +157,7 @@ enum Catalog {
             saves: [.cpu, .io],
             savesDetail: "photoanalysisd can work for hours on a large library.",
             loses: "Faces, Memories and object search in Photos", risk: .medium, level: .max,
-            mechanism: .launchAgent("com.apple.photoanalysisd"),
-            unverified: true,
-            note: "Newer macOS releases may refuse this while SIP is on."),
+            mechanism: .launchAgent("com.apple.photoanalysisd")),
         Switch(
             id: "live-text-off", title: "Turn off Live Text", summary: "Stop recognising text in images.", category: .indexing,
             saves: [.cpu],
@@ -183,7 +179,7 @@ enum Catalog {
             savesDetail: "Siri stops listening and answering. Some Siri daemons keep running because SIP protects them.",
             loses: "Siri", risk: .low, level: .lite,
             mechanism: .prefs([PrefKey(domain: "com.apple.assistant.support", key: "Assistant Enabled", value: .bool(false))]),
-            followUp: .logOut, unverified: true),
+            followUp: .logOut),
         Switch(
             id: "apple-intelligence-off", title: "Turn off Apple Intelligence", summary: "No model downloads or on-device processing.", category: .assistants,
             saves: [.storage, .cpu, .network],
@@ -262,22 +258,20 @@ enum Catalog {
                 PrefKey(domain: "com.apple.coreservices.useractivityd", key: "ActivityAdvertisingAllowed", currentHost: true, value: .bool(false)),
                 PrefKey(domain: "com.apple.coreservices.useractivityd", key: "ActivityReceivingAllowed", currentHost: true, value: .bool(false)),
             ]),
-            followUp: .logOut, unverified: true),
+            followUp: .logOut),
         Switch(
             id: "airplay-receiver-off", title: "Turn off AirPlay Receiver", summary: "Stop accepting AirPlay from other devices.", category: .continuity,
             saves: [.cpu, .network],
             savesDetail: "One less service listening on the network.",
             loses: "AirPlay to this computer", risk: .low, level: .lite,
             // "Reciever" is Apple's spelling of the key.
-            mechanism: .prefs([PrefKey(domain: "com.apple.controlcenter", key: "AirplayRecieverEnabled", currentHost: true, value: .bool(false))]),
-            unverified: true),
+            mechanism: .prefs([PrefKey(domain: "com.apple.controlcenter", key: "AirplayRecieverEnabled", currentHost: true, value: .bool(false))])),
         Switch(
             id: "airdrop-off", title: "Turn off AirDrop", summary: "Make this computer invisible to AirDrop.", category: .continuity,
             saves: [.cpu],
             savesDetail: "No AirDrop discovery.",
             loses: "AirDrop", risk: .low, level: .lite,
-            mechanism: .prefs([PrefKey(domain: "com.apple.sharingd", key: "DiscoverableMode", value: .string("Off"))]),
-            unverified: true),
+            mechanism: .prefs([PrefKey(domain: "com.apple.sharingd", key: "DiscoverableMode", value: .string("Off"))])),
     ]
 
     // MARK: - Power and sleep

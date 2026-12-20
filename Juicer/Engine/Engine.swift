@@ -81,7 +81,9 @@ struct Engine: Sendable {
         switch item.requirement {
         case .none: break
         case .sleep:
-            if pmsetValues()["hibernatemode"] == nil { return "This computer doesn't report sleep settings." }
+            // Each power switch needs its own main setting; the Pi reports powernap and womp but not hibernatemode.
+            guard case .pmset(let settings) = item.mechanism, let main = settings.first,
+                  pmsetValues()[main.name] != nil else { return "This computer doesn't have this sleep setting." }
         case .appleSilicon:
             if !platform.cpuBrand().hasPrefix("Apple") { return "Apple Intelligence needs a Mac with Apple silicon." }
         }
