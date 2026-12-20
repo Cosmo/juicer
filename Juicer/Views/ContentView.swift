@@ -37,7 +37,7 @@ struct ContentView: View {
                 case .category(let category):
                     CategoryView(category: category)
                 default:
-                    OverviewView()
+                    OverviewView(selection: $selection)
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {

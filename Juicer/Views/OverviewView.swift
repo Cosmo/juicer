@@ -2,6 +2,7 @@ import SwiftUI
 
 struct OverviewView: View {
     @Environment(JuicerModel.self) private var model
+    @Binding var selection: SidebarItem?
 
     var body: some View {
         Form {
@@ -12,20 +13,19 @@ struct OverviewView: View {
             }
 
             Section {
-                Picker("Preset", selection: presetBinding) {
-                    ForEach(Preset.allCases) { preset in
-                        Text(preset.title).tag(Optional(preset))
-                    }
-                    if model.matchingPreset == nil {
-                        Divider()
-                        Text("Custom").tag(Preset?.none)
-                    }
+                VStack(spacing: 14) {
+                    PresetTiles()
+                    Text(presetDescription)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 460)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .disabled(model.isLoading || model.isApplying)
-            } footer: {
-                Text(model.matchingPreset?.summary ?? "You've chosen your own combination of switches.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+            } header: {
+                Text("Preset")
             }
 
             if !model.checklist.isEmpty {
@@ -48,12 +48,14 @@ struct OverviewView: View {
             }
 
             Section {
-                LabeledContent("Switches on") {
-                    if model.isLoading {
+                if model.isLoading && model.states.isEmpty {
+                    HStack {
+                        Text("Reading your settings…").foregroundStyle(.secondary)
+                        Spacer()
                         ProgressView().controlSize(.small)
-                    } else {
-                        Text("\(model.onCount(Catalog.all)) of \(model.toggleCount(Catalog.all))")
                     }
+                } else {
+                    SwitchesBar(selection: $selection)
                 }
             } footer: {
                 Text("Nothing changes until you click Apply. Juicer remembers each setting before changing it, so Apple Defaults can put it back.")
@@ -65,9 +67,8 @@ struct OverviewView: View {
         .navigationTitle("Juicer")
     }
 
-    private var presetBinding: Binding<Preset?> {
-        Binding(
-            get: { model.matchingPreset },
-            set: { if let preset = $0 { model.choose(preset) } })
+    private var presetDescription: String {
+        if let preset = model.matchingPreset { return preset.summary }
+        return "Custom: you've chosen your own combination of switches."
     }
 }
