@@ -1,0 +1,312 @@
+import Foundation
+
+/// Every switch Juicer offers.
+enum Catalog {
+    static let all: [Switch] = visualEffects + animations + indexing + assistants + background + continuity + power
+
+    static func item(_ id: String) -> Switch? { all.first { $0.id == id } }
+
+    static func items(in category: Category) -> [Switch] { all.filter { $0.category == category } }
+
+    static let solidWallpaperDirectory = "/System/Library/Desktop Pictures/Solid Colors"
+
+    // MARK: - Visual effects
+
+    static let visualEffects: [Switch] = [
+        Switch(
+            id: "reduce-transparency", title: "Reduce transparency", summary: "Use solid backgrounds instead of blur and glass.", category: .visualEffects,
+            saves: [.gpu],
+            savesDetail: "No blur or redraws of what's behind windows, menus, the Dock and sidebars. The biggest single saving with Liquid Glass.",
+            loses: "The translucent look", risk: .low, level: .lite,
+            mechanism: .prefs([PrefKey(domain: "com.apple.universalaccess", key: "reduceTransparency", value: .bool(true))]),
+            followUp: .logOut, unverified: true,
+            note: "Writing this needs Full Disk Access for Juicer. Early macOS 26 releases ignored it."),
+        Switch(
+            id: "reduce-motion", title: "Reduce motion", summary: "Use fades instead of zooming and sliding.", category: .visualEffects,
+            saves: [.gpu],
+            savesDetail: "Cross-fades instead of zooms and slides in Spaces, Mission Control and app launches.",
+            loses: "Motion effects", risk: .low, level: .lite,
+            mechanism: .prefs([PrefKey(domain: "com.apple.universalaccess", key: "reduceMotion", value: .bool(true))]),
+            followUp: .logOut, unverified: true,
+            note: "Writing this needs Full Disk Access for Juicer."),
+        Switch(
+            id: "no-wallpaper-tinting", title: "Turn off wallpaper tinting", summary: "Keep window backgrounds neutral instead of tinted by the wallpaper.", category: .visualEffects,
+            saves: [.gpu],
+            savesDetail: "Windows stop sampling the wallpaper colour.",
+            loses: "Tinted window backgrounds", risk: .low, level: .lite,
+            mechanism: .prefs([PrefKey(domain: "NSGlobalDomain", key: "AppleReduceDesktopTinting", value: .bool(true))]),
+            followUp: .relaunchApps, unverified: true),
+        Switch(
+            id: "solid-wallpaper", title: "Use a plain colour wallpaper", summary: "Replace dynamic and video wallpapers with a solid colour.", category: .visualEffects,
+            saves: [.gpu, .cpu, .io, .network],
+            savesDetail: "No dynamic wallpaper, no aerial video decoding and no aerial downloads by idleassetsd.",
+            loses: "Your wallpaper picture", risk: .low, level: .lite,
+            mechanism: .solidWallpaper("Space Gray.png"),
+            note: "Applies to the current Space on each display."),
+        Switch(
+            id: "no-screensaver", title: "Turn off screen saver", summary: "Includes aerial videos and their downloads.", category: .visualEffects,
+            saves: [.gpu, .network],
+            savesDetail: "No aerial screen saver video. idleassetsd has been reported downloading 60–126 GB of 4K video.",
+            loses: "The screen saver", risk: .low, level: .lite,
+            mechanism: .prefs([PrefKey(domain: "com.apple.screensaver", key: "idleTime", currentHost: true, value: .int(0))])),
+        Switch(
+            id: "hide-desktop-widgets", title: "Hide desktop widgets", summary: "Stop widgets on the desktop from refreshing.", category: .visualEffects,
+            saves: [.cpu, .network],
+            savesDetail: "chronod stops refreshing widget timelines. One report went from 14–20 % to 2–4 % CPU.",
+            loses: "Widgets on the desktop", risk: .low, level: .lite,
+            mechanism: .prefs([
+                PrefKey(domain: "com.apple.WindowManager", key: "StandardHideWidgets", value: .bool(true)),
+                PrefKey(domain: "com.apple.WindowManager", key: "StageManagerHideWidgets", value: .bool(true)),
+            ]),
+            unverified: true),
+        Switch(
+            id: "stage-manager-off", title: "Turn off Stage Manager", summary: "No live previews of window groups.", category: .visualEffects,
+            saves: [.gpu],
+            savesDetail: "No live window thumbnails.",
+            loses: "Stage Manager", risk: .low, level: .lite,
+            mechanism: .prefs([PrefKey(domain: "com.apple.WindowManager", key: "GloballyEnabled", value: .bool(false))]),
+            unverified: true),
+        Switch(
+            id: "dock-magnification-off", title: "Turn off Dock magnification", summary: "Keep Dock icons the same size under the pointer.", category: .visualEffects,
+            saves: [.gpu],
+            savesDetail: "No Dock re-renders while the pointer moves over it.",
+            loses: "Magnification", risk: .low, level: .lite,
+            mechanism: .prefs([PrefKey(domain: "com.apple.dock", key: "magnification", value: .bool(false))]),
+            followUp: .restartDock),
+        Switch(
+            id: "dock-minimize-scale", title: "Minimise with scale effect", summary: "A simpler animation than Genie.", category: .visualEffects,
+            saves: [.gpu],
+            savesDetail: "A cheaper minimise animation than Genie.",
+            loses: "The Genie effect", risk: .low, level: .lite,
+            mechanism: .prefs([PrefKey(domain: "com.apple.dock", key: "mineffect", value: .string("scale"))]),
+            followUp: .restartDock),
+        Switch(
+            id: "display-integer-scale", title: "Avoid scaled resolutions", summary: "Use a resolution that doesn't need extra scaling.", category: .visualEffects,
+            saves: [.gpu],
+            savesDetail: "Other \"Looks like\" modes draw larger than the screen and shrink every frame.",
+            loses: "Some text-size choices", risk: .low, level: .lite,
+            mechanism: .display(.integerScale),
+            note: "Changes the main display only."),
+        Switch(
+            id: "display-lower-resolution", title: "Limit display to 1080p", summary: "Send 1080p to the display instead of a higher resolution.", category: .visualEffects,
+            saves: [.gpu],
+            savesDetail: "4K has four times the pixels of 1080p to fill.",
+            loses: "Screen space and sharpness", risk: .medium, level: .optIn,
+            mechanism: .display(.resolution(width: 1920, height: 1080)),
+            note: "Changes the main display only."),
+    ]
+
+    // MARK: - Animations
+
+    private static func animation(
+        _ id: String, _ title: String, _ detail: String,
+        _ keys: [PrefKey], followUp: FollowUp
+    ) -> Switch {
+        Switch(
+            id: id, title: title, summary: detail, category: .animations, saves: [.gpu], savesDetail: detail,
+            loses: "The animation", risk: .low, level: .lite, mechanism: .prefs(keys), followUp: followUp)
+    }
+
+    static let animations: [Switch] = [
+        animation(
+            "window-animations-off", "Turn off window animations", "Windows and sheets appear without zooming.",
+            [PrefKey(domain: "NSGlobalDomain", key: "NSAutomaticWindowAnimationsEnabled", value: .bool(false))],
+            followUp: .relaunchApps),
+        animation(
+            "window-resize-instant", "Resize windows instantly", "Sheets and resizes happen instantly.",
+            [PrefKey(domain: "NSGlobalDomain", key: "NSWindowResizeTime", value: .float(0.001))],
+            followUp: .relaunchApps),
+        animation(
+            "smooth-scroll-off", "Turn off smooth scrolling", "Page scrolls jump instead of animating.",
+            [PrefKey(domain: "NSGlobalDomain", key: "NSScrollAnimationEnabled", value: .bool(false))],
+            followUp: .relaunchApps),
+        animation(
+            "quicklook-instant", "Open Quick Look instantly", "Quick Look opens without an animation.",
+            [PrefKey(domain: "NSGlobalDomain", key: "QLPanelAnimationDuration", value: .float(0))],
+            followUp: .relaunchApps),
+        animation(
+            "finder-animations-off", "Turn off Finder animations", "Finder windows and Get Info open without animating.",
+            [PrefKey(domain: "com.apple.finder", key: "DisableAllAnimations", value: .bool(true))],
+            followUp: .restartFinder),
+        animation(
+            "dock-launch-bounce-off", "Don't bounce Dock icons", "Apps open without bouncing in the Dock.",
+            [PrefKey(domain: "com.apple.dock", key: "launchanim", value: .bool(false))],
+            followUp: .restartDock),
+        animation(
+            "mission-control-fast", "Speed up Mission Control", "A much shorter Mission Control animation.",
+            [PrefKey(domain: "com.apple.dock", key: "expose-animation-duration", value: .float(0.1))],
+            followUp: .restartDock),
+        animation(
+            "dock-autohide-instant", "Show a hidden Dock instantly", "An auto-hidden Dock appears without delay.",
+            [
+                PrefKey(domain: "com.apple.dock", key: "autohide-delay", value: .float(0)),
+                PrefKey(domain: "com.apple.dock", key: "autohide-time-modifier", value: .float(0)),
+            ],
+            followUp: .restartDock),
+    ]
+
+    // MARK: - Indexing and analysis
+
+    static let indexing: [Switch] = [
+        Switch(
+            id: "spotlight-index-off", title: "Turn off Spotlight indexing", summary: "Stop Spotlight from indexing your files.", category: .indexing,
+            saves: [.cpu, .io],
+            savesDetail: "mds_stores has been reported writing hundreds of GB. Turning it back on rebuilds the index, which is heavy.",
+            loses: "Spotlight file search, and Finder and Mail searches that use the index", risk: .medium, level: .max,
+            mechanism: .spotlightIndexing),
+        Switch(
+            id: "photos-analysis-off", title: "Turn off Photos analysis", summary: "Stop Photos from analysing your library in the background.", category: .indexing,
+            saves: [.cpu, .io],
+            savesDetail: "photoanalysisd can work for hours on a large library.",
+            loses: "Faces, Memories and object search in Photos", risk: .medium, level: .max,
+            mechanism: .launchAgent("com.apple.photoanalysisd"),
+            unverified: true,
+            note: "Newer macOS releases may refuse this while SIP is on."),
+        Switch(
+            id: "live-text-off", title: "Turn off Live Text", summary: "Stop recognising text in images.", category: .indexing,
+            saves: [.cpu],
+            savesDetail: "No text recognition when images are opened.",
+            loses: "Selecting text in images", risk: .low, level: .max,
+            mechanism: .settingsPane(SettingsPane(
+                location: "General › Language & Region",
+                url: "x-apple.systempreferences:com.apple.Localization-Settings.extension",
+                instruction: "Turn off Live Text.")),
+            unverified: true),
+    ]
+
+    // MARK: - Siri and Apple Intelligence
+
+    static let assistants: [Switch] = [
+        Switch(
+            id: "siri-off", title: "Turn off Siri", summary: "Siri stops listening and answering.", category: .assistants,
+            saves: [.cpu, .memory],
+            savesDetail: "Siri stops listening and answering. Some Siri daemons keep running because SIP protects them.",
+            loses: "Siri", risk: .low, level: .lite,
+            mechanism: .prefs([PrefKey(domain: "com.apple.assistant.support", key: "Assistant Enabled", value: .bool(false))]),
+            followUp: .logOut, unverified: true),
+        Switch(
+            id: "apple-intelligence-off", title: "Turn off Apple Intelligence", summary: "No model downloads or on-device processing.", category: .assistants,
+            saves: [.storage, .cpu, .network],
+            savesDetail: "No model downloads (several GB) and no on-device inference.",
+            loses: "Writing Tools, Genmoji and Image Playground", risk: .low, level: .lite,
+            mechanism: .settingsPane(SettingsPane(
+                location: "Apple Intelligence & Siri",
+                url: "x-apple.systempreferences:com.apple.Siri-Settings.extension",
+                instruction: "Turn off Apple Intelligence.")),
+            requirement: .appleSilicon, unverified: true),
+    ]
+
+    // MARK: - Downloads, sync and analytics
+
+    static let background: [Switch] = [
+        Switch(
+            id: "analytics-off", title: "Don't share analytics", summary: "Stop sending diagnostics and usage data to Apple.", category: .background,
+            saves: [.cpu, .network],
+            savesDetail: "No diagnostic and usage data submissions.",
+            loses: "Nothing you'd notice", risk: .low, level: .lite,
+            mechanism: .prefs([PrefKey(
+                domain: "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory",
+                key: "AutoSubmit", value: .bool(false))])),
+        Switch(
+            id: "auto-update-download-off", title: "Turn off automatic macOS updates", summary: "Updates are no longer downloaded or installed automatically.", category: .background,
+            saves: [.network, .io, .storage],
+            savesDetail: "No multi-GB update downloads and preparation in the background.",
+            loses: "Automatic updates. You need to update by hand.", risk: .high, level: .optIn,
+            mechanism: .prefs([
+                PrefKey(domain: "/Library/Preferences/com.apple.SoftwareUpdate", key: "AutomaticDownload", value: .bool(false)),
+                PrefKey(domain: "/Library/Preferences/com.apple.SoftwareUpdate", key: "AutomaticallyInstallMacOSUpdates", value: .bool(false)),
+            ])),
+        Switch(
+            id: "app-store-auto-update-off", title: "Turn off automatic app updates", summary: "Apps from the App Store are no longer updated automatically.", category: .background,
+            saves: [.network, .io],
+            savesDetail: "No app downloads in the background.",
+            loses: "Automatic app updates", risk: .medium, level: .max,
+            mechanism: .prefs([PrefKey(domain: "/Library/Preferences/com.apple.commerce", key: "AutoUpdate", value: .bool(false))])),
+        Switch(
+            id: "time-machine-off", title: "Turn off Time Machine", summary: "Stop automatic backups and local snapshots.", category: .background,
+            saves: [.io, .storage],
+            savesDetail: "No backups or local snapshots.",
+            loses: "Backups", risk: .high, level: .optIn,
+            mechanism: .timeMachine),
+        Switch(
+            id: "icloud-sync-limit", title: "Limit iCloud sync", summary: "Stop syncing Desktop, Documents and Photos with iCloud.", category: .background,
+            saves: [.cpu, .io, .network],
+            savesDetail: "bird and cloudd stop hashing and uploading Desktop, Documents and Photos.",
+            loses: "Sync of those folders and Photos", risk: .high, level: .optIn,
+            mechanism: .settingsPane(SettingsPane(
+                location: "Apple Account › iCloud",
+                url: "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings",
+                instruction: "Turn off iCloud Drive's Desktop & Documents Folders, and iCloud Photos.")),
+            unverified: true),
+        Switch(
+            id: "screen-time-off", title: "Turn off Screen Time", summary: "Stop tracking app and website usage.", category: .background,
+            saves: [.cpu],
+            savesDetail: "No usage tracking.",
+            loses: "Usage reports and limits", risk: .low, level: .max,
+            mechanism: .settingsPane(SettingsPane(
+                location: "Screen Time",
+                url: "x-apple.systempreferences:com.apple.Screen-Time-Settings.extension",
+                instruction: "Turn off App & Website Activity.")),
+            unverified: true),
+    ]
+
+    // MARK: - Continuity and sharing
+
+    static let continuity: [Switch] = [
+        Switch(
+            id: "handoff-off", title: "Turn off Handoff", summary: "Stop offering activities to your other devices.", category: .continuity,
+            saves: [.cpu],
+            savesDetail: "No Bluetooth LE advertising for Handoff.",
+            loses: "Handoff and Universal Control", risk: .low, level: .lite,
+            mechanism: .prefs([
+                PrefKey(domain: "com.apple.coreservices.useractivityd", key: "ActivityAdvertisingAllowed", currentHost: true, value: .bool(false)),
+                PrefKey(domain: "com.apple.coreservices.useractivityd", key: "ActivityReceivingAllowed", currentHost: true, value: .bool(false)),
+            ]),
+            followUp: .logOut, unverified: true),
+        Switch(
+            id: "airplay-receiver-off", title: "Turn off AirPlay Receiver", summary: "Stop accepting AirPlay from other devices.", category: .continuity,
+            saves: [.cpu, .network],
+            savesDetail: "One less service listening on the network.",
+            loses: "AirPlay to this computer", risk: .low, level: .lite,
+            // "Reciever" is Apple's spelling of the key.
+            mechanism: .prefs([PrefKey(domain: "com.apple.controlcenter", key: "AirplayRecieverEnabled", currentHost: true, value: .bool(false))]),
+            unverified: true),
+        Switch(
+            id: "airdrop-off", title: "Turn off AirDrop", summary: "Make this computer invisible to AirDrop.", category: .continuity,
+            saves: [.cpu],
+            savesDetail: "No AirDrop discovery.",
+            loses: "AirDrop", risk: .low, level: .lite,
+            mechanism: .prefs([PrefKey(domain: "com.apple.sharingd", key: "DiscoverableMode", value: .string("Off"))]),
+            unverified: true),
+    ]
+
+    // MARK: - Power and sleep
+
+    static let power: [Switch] = [
+        Switch(
+            id: "hibernation-off", title: "Skip hibernation", summary: "Sleep without writing memory to disk.", category: .power,
+            saves: [.io, .storage],
+            savesDetail: "No RAM dump to a slow disk at every sleep, and no sleepimage file the size of RAM.",
+            loses: "The session, if power is lost while asleep", risk: .medium, level: .lite,
+            mechanism: .pmset([
+                PmsetSetting(name: "hibernatemode", value: 0),
+                PmsetSetting(name: "standby", value: 0),
+                PmsetSetting(name: "autopoweroff", value: 0),
+            ]),
+            requirement: .sleep),
+        Switch(
+            id: "powernap-off", title: "Turn off Power Nap", summary: "Stay asleep instead of waking to check for updates.", category: .power,
+            saves: [.cpu, .network],
+            savesDetail: "No background wakes for Mail, iCloud and Time Machine.",
+            loses: "Being up to date right after waking", risk: .low, level: .lite,
+            mechanism: .pmset([PmsetSetting(name: "powernap", value: 0)]),
+            requirement: .sleep),
+        Switch(
+            id: "wake-on-network-off", title: "Turn off wake for network access", summary: "Stay asleep when another device tries to reach this computer.", category: .power,
+            saves: [.cpu],
+            savesDetail: "Fewer wakes.",
+            loses: "Remote wake", risk: .low, level: .max,
+            mechanism: .pmset([PmsetSetting(name: "womp", value: 0)]),
+            requirement: .sleep),
+    ]
+}
