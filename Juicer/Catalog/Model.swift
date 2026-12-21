@@ -84,8 +84,8 @@ enum Risk: String, Sendable, Comparable {
     static func < (lhs: Risk, rhs: Risk) -> Bool { lhs.rank < rhs.rank }
 }
 
-/// The preset level a switch belongs to. `optIn` switches never change with a preset,
-/// except Apple Defaults, which turns every switch off.
+/// The preset level a switch belongs to. `optIn` switches never change with Lite or Max;
+/// Apple Defaults only turns off switches Juicer changed.
 enum Level: Sendable {
     case lite, max, optIn
 }
@@ -108,7 +108,7 @@ enum Preset: String, CaseIterable, Identifiable, Sendable {
         case .lite:
             "Visual effects, animations and features that don't fit a Raspberry Pi. You keep search, Photos and automatic updates."
         case .max:
-            "Lite, plus indexing, Photos analysis, App Store updates and Screen Time. Search and Photos features stop working."
+            "Lite, plus indexing, media and Photos analysis, App Store updates, Screen Time, widgets and HomeKit. Search, Photos features, widgets and Home stop working."
         case .appleDefaults:
             "Puts back every setting Juicer changed. Settings you changed yourself stay as they are."
         }
