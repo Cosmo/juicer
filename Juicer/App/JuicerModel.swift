@@ -98,7 +98,8 @@ final class JuicerModel {
 
     /// The preset the switches currently match, or nil for a custom selection.
     var matchingPreset: Preset? {
-        Preset.allCases.first { preset in
+        guard !desired.isEmpty else { return nil }
+        return Preset.allCases.first { preset in
             Catalog.all.allSatisfy { item in
                 guard let wanted = desired[item.id] else { return true }
                 if let value = target(preset, item) { return wanted == value }

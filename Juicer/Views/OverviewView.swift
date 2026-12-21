@@ -64,7 +64,7 @@ struct OverviewView: View {
             }
 
             Section {
-                if model.isLoading && model.states.isEmpty {
+                if model.isLoading || model.states.isEmpty {
                     HStack {
                         Text("Reading your settings…").foregroundStyle(.secondary)
                         Spacer()
@@ -84,6 +84,7 @@ struct OverviewView: View {
     }
 
     private var presetDescription: String {
+        if model.isLoading || model.states.isEmpty { return "Reading your current settings…" }
         if let preset = model.matchingPreset { return preset.summary }
         return "Custom: you've chosen your own combination of switches."
     }
