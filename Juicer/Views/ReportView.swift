@@ -15,7 +15,15 @@ struct ReportView: View {
     }
 
     private var needsFullDiskAccess: Bool {
-        problems.contains { $0.message.contains("Could not write domain") }
+        problems.contains {
+            $0.message.contains("Could not write domain")
+                || $0.item.id == "reduce-transparency"
+                || $0.item.id == "reduce-motion"
+        }
+    }
+
+    private var anyApplied: Bool {
+        report.outcomes.values.contains(.done)
     }
 
     var body: some View {
@@ -23,7 +31,7 @@ struct ReportView: View {
             HStack(spacing: 12) {
                 SettingsIcon(symbol: problems.isEmpty ? "checkmark" : "exclamationmark",
                              color: problems.isEmpty ? .green : .orange, size: 36)
-                Text(problems.isEmpty ? "Changes applied" : "Some changes weren't applied")
+                Text(problems.isEmpty ? "Changes applied" : (anyApplied ? "Some changes weren't applied" : "No changes were applied"))
                     .font(.headline)
             }
 
