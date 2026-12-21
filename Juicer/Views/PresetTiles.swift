@@ -209,7 +209,7 @@ struct DesktopPreview: View {
         .padding(.vertical, 3)
         .background {
             RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(isPlain ? AnyShapeStyle(Color(white: 0.82)) : AnyShapeStyle(.ultraThinMaterial))
+                .fill(isPlain ? AnyShapeStyle(Color(nsColor: .windowBackgroundColor).opacity(0.88)) : AnyShapeStyle(.ultraThinMaterial))
         }
     }
 }
