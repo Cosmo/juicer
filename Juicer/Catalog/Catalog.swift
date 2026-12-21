@@ -307,6 +307,27 @@ enum Catalog {
                 PrefKey(domain: "com.apple.AdLib", key: "allowIdentifierForAdvertising", value: .bool(false)),
             ])),
         Switch(
+            id: "tips-off", title: "Stop Tips service", summary: "Stop the Tips app from fetching tips in the background.", category: .background,
+            saves: [.memory, .cpu, .network],
+            savesDetail: "tipsd runs periodic content updates in the background even when you never open Tips.",
+            loses: "The Tips app and tip suggestions", risk: .low, level: .lite,
+            mechanism: .launchAgents(["com.apple.tipsd"]),
+            note: "After turning this off again, the service starts when you next log in."),
+        Switch(
+            id: "game-center-off", title: "Stop Game Center services", summary: "Stop Game Center sync and Game Mode monitoring.", category: .background,
+            saves: [.memory, .cpu, .network],
+            savesDetail: "gamed, gamesaved and GamePolicyAgent keep running for Game Center sync and Game Mode.",
+            loses: "Game Center sign-in, leaderboards, saved-game sync and Game Mode", risk: .low, level: .lite,
+            mechanism: .launchAgents(["com.apple.gamed", "com.apple.gamesaved", "com.apple.GamePolicyAgent"]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "store-engagement-off", title: "Stop App Store campaign services", summary: "Stop App Store promotional campaigns and Home Sharing.", category: .background,
+            saves: [.memory, .cpu, .network],
+            savesDetail: "amsengagementd, amsondevicestoraged and mediasharingd stay resident while idle. App Store downloads and updates keep working.",
+            loses: "App Store promotional campaigns and Home Sharing", risk: .low, level: .lite,
+            mechanism: .launchAgents(["com.apple.amsengagementd", "com.apple.amsondevicestoraged", "com.apple.amp.mediasharingd"]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
             id: "auto-update-download-off", title: "Turn off automatic macOS updates", summary: "Updates are no longer downloaded or installed automatically.", category: .background,
             saves: [.network, .io, .storage],
             savesDetail: "No multi-GB update downloads and preparation in the background.",
@@ -373,6 +394,17 @@ enum Catalog {
             savesDetail: "No AirDrop discovery.",
             loses: "AirDrop", risk: .low, level: .lite,
             mechanism: .prefs([PrefKey(domain: "com.apple.sharingd", key: "DiscoverableMode", value: .string("Off"))])),
+        Switch(
+            id: "continuity-services-off", title: "Stop Continuity background services", summary: "Stop Continuity Camera, Sidecar and iPhone Mirroring helpers.", category: .continuity,
+            saves: [.memory, .cpu, .network],
+            savesDetail: "Stops Continuity Capture, Sidecar relay, iPhone Mirroring and companion device agents from staying resident.",
+            loses: "Continuity Camera, Sidecar, iPhone Mirroring and Universal Control", risk: .low, level: .lite,
+            mechanism: .launchAgents([
+                "com.apple.cmio.ContinuityCaptureAgent", "com.apple.mediacontinuityd",
+                "com.apple.sidecar-relay", "com.apple.replicatord",
+                "com.apple.companiond", "com.apple.ensemble",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
         Switch(
             id: "home-off", title: "Stop HomeKit", summary: "Stop the Home service in the background.",
             category: .continuity,
