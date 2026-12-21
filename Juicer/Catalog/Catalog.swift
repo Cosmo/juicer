@@ -67,6 +67,17 @@ enum Catalog {
             mechanism: .launchAgents(["com.apple.chronod", "com.apple.weatherd"]),
             note: "After turning this off again, the services start when you next log in."),
         Switch(
+            id: "news-tv-widgets-off", title: "Stop News, TV, Sports and Live Activities", summary: "Stop background News, TV Up Next, Sports, Live Activities and Shazam services.",
+            category: .visualEffects,
+            saves: [.memory, .cpu, .network],
+            savesDetail: "Stops newsd, watchlistd, sportsd, liveactivitiesd and ShazamKit recognition agents from running in the background.",
+            loses: "Apple News feeds, TV Up Next, Sports scores, Live Activities and Music Recognition", risk: .low, level: .max,
+            mechanism: .launchAgents([
+                "com.apple.newsd", "com.apple.watchlistd", "com.apple.sportsd",
+                "com.apple.liveactivitiesd", "com.apple.shazamd", "com.apple.shazameventsd",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
             id: "stage-manager-off", title: "Turn off Stage Manager", summary: "No live previews of window groups.", category: .visualEffects,
             saves: [.gpu],
             savesDetail: "No live window thumbnails.",
@@ -408,6 +419,45 @@ enum Catalog {
                 location: "Screen Time",
                 url: "x-apple.systempreferences:com.apple.Screen-Time-Settings.extension",
                 instruction: "Turn off App & Website Activity."))),
+        Switch(
+            id: "screentime-services-off", title: "Stop Screen Time services", summary: "Stop Screen Time and usage-tracking background agents.", category: .background,
+            saves: [.cpu, .memory, .io],
+            savesDetail: "Stops ScreenTimeAgent, ScreenTimeSettingsAgent and UsageTrackingAgent from collecting hourly app, web and media activity.",
+            loses: "Screen Time usage tracking, reports and limits", risk: .low, level: .max,
+            mechanism: .launchAgents([
+                "com.apple.ScreenTimeAgent", "com.apple.ScreenTimeSettingsAgent",
+                "com.apple.UsageTrackingAgent",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "family-controls-off", title: "Stop Family and parental control services", summary: "Stop Ask to Buy, Family notifications and parental-control helpers.", category: .background,
+            saves: [.memory, .cpu, .network],
+            savesDetail: "Stops Ask to Buy, parental controls and ClassKit background helpers while leaving Apple Account settings working.",
+            loses: "Ask to Buy, parental controls, Family notifications and ClassKit", risk: .low, level: .max,
+            mechanism: .launchAgents([
+                "com.apple.askpermissiond", "com.apple.AskPermissionUI", "com.apple.asktod",
+                "com.apple.familynotificationd", "com.apple.FamilyControlsAgent",
+                "com.apple.familycontrols.useragent", "com.apple.parentalcontrols.check",
+                "com.apple.progressd",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "social-stickers-off", title: "Stop stickers, Shared with You and call AI", summary: "Stop Shared with You syndication, sticker indexing and call transcription helpers.", category: .background,
+            saves: [.cpu, .memory, .io],
+            savesDetail: "Stops sociallayerd, stickersd, avatarsd, callintelligenced and facetimemessagestored. Mail, Messages and FaceTime still open and work normally.",
+            loses: "Shared with You links, stickers, Memoji, call transcription and FaceTime voicemail indexing", risk: .low, level: .max,
+            mechanism: .launchAgents([
+                "com.apple.sociallayerd", "com.apple.stickersd", "com.apple.avatarsd",
+                "com.apple.callintelligenced", "com.apple.facetimemessagestored",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "trial-experiments-off", title: "Stop Apple experiment rollouts", summary: "Stop background A/B configuration downloads from triald.", category: .background,
+            saves: [.cpu, .memory, .network, .storage],
+            savesDetail: "triald downloads and evaluates background feature rollout assets and experiments.",
+            loses: "Apple background feature rollouts and A/B configuration updates", risk: .medium, level: .max,
+            mechanism: .launchAgents(["com.apple.triald"]),
+            note: "After turning this off again, the service starts when you next log in."),
     ]
 
     // MARK: - Continuity and sharing
@@ -448,12 +498,12 @@ enum Catalog {
             ]),
             note: "After turning this off again, the services start when you next log in."),
         Switch(
-            id: "home-off", title: "Stop HomeKit", summary: "Stop the Home service in the background.",
+            id: "home-off", title: "Stop HomeKit", summary: "Stop the Home services in the background.",
             category: .continuity,
-            saves: [.cpu, .memory],
-            savesDetail: "homed held about 85 MB and used 8 s of processor time at every start on a Pi 500+.",
-            loses: "The Home app and HomeKit accessories", risk: .low, level: .max,
-            mechanism: .launchAgents(["com.apple.homed"]),
+            saves: [.cpu, .memory, .network],
+            savesDetail: "homed held about 85 MB and used 8 s of processor time at every start on a Pi 500+, alongside homeenergyd and homeeventsd.",
+            loses: "The Home app, HomeKit accessories and Home energy data", risk: .low, level: .max,
+            mechanism: .launchAgents(["com.apple.homed", "com.apple.homeenergyd", "com.apple.homeeventsd"]),
             note: "After turning this off again, the services start when you next log in."),
     ]
 
