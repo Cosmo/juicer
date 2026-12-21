@@ -458,6 +458,32 @@ enum Catalog {
             loses: "Apple background feature rollouts and A/B configuration updates", risk: .medium, level: .max,
             mechanism: .launchAgents(["com.apple.triald"]),
             note: "After turning this off again, the service starts when you next log in."),
+        Switch(
+            id: "media-library-services-off", title: "Stop Music, TV, Books and device sync services", summary: "Stop Apple Media library agents and Finder iOS device sync.", category: .background,
+            saves: [.memory, .cpu, .io],
+            savesDetail: "AMPLibraryAgent, AMPArtworkAgent, itunescloudd and Books agents stay resident even while those apps are closed.",
+            loses: "Music, TV, Podcasts, Books and syncing iPhones or iPads in Finder", risk: .medium, level: .optIn,
+            mechanism: .launchAgents([
+                "com.apple.AMPLibraryAgent", "com.apple.AMPArtworkAgent",
+                "com.apple.AMPDeviceDiscoveryAgent", "com.apple.AMPDevicesAgent",
+                "com.apple.itunescloudd", "com.apple.bookassetd",
+                "com.apple.bookdatastored", "com.apple.videosubscriptionsd",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "cloud-photos-services-off", title: "Stop iCloud Photos sync services", summary: "Stop iCloud Photos and Shared Albums background sync.", category: .background,
+            saves: [.cpu, .memory, .io, .network],
+            savesDetail: "Stops cloudphotod and mstreamd while keeping photolibraryd running so local Photos libraries still open.",
+            loses: "iCloud Photos and Shared Albums sync", risk: .medium, level: .optIn,
+            mechanism: .launchAgents(["com.apple.cloudphotod", "com.apple.mediastream.mstreamd"]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "mail-background-off", title: "Stop Mail background services", summary: "Stop Mail and iCloud Mail background agents.", category: .background,
+            saves: [.memory, .cpu, .network],
+            savesDetail: "maild stays resident even when Mail is closed. Disabling it also stops Mail from opening its store until turned back on.",
+            loses: "The Mail app and background mail checks until turned back on", risk: .medium, level: .optIn,
+            mechanism: .launchAgents(["com.apple.email.maild", "com.apple.icloudmailagent"]),
+            note: "After turning this off again, the services start when you next log in."),
     ]
 
     // MARK: - Continuity and sharing
@@ -504,6 +530,30 @@ enum Catalog {
             savesDetail: "homed held about 85 MB and used 8 s of processor time at every start on a Pi 500+, alongside homeenergyd and homeeventsd.",
             loses: "The Home app, HomeKit accessories and Home energy data", risk: .low, level: .max,
             mechanism: .launchAgents(["com.apple.homed", "com.apple.homeenergyd", "com.apple.homeeventsd"]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "find-my-services-off", title: "Stop Find My user services", summary: "Stop Find My location, AirTag and search-party user agents.", category: .continuity,
+            saves: [.memory, .cpu, .network],
+            savesDetail: "Stops Find My and search-party user agents that stay resident in the background.",
+            loses: "The Find My app, locating this computer and AirTag alerts", risk: .medium, level: .optIn,
+            mechanism: .launchAgents([
+                "com.apple.findmy.findmylocateagent",
+                "com.apple.icloud.searchpartyuseragent",
+                "com.apple.icloud.findmydeviced.findmydevice-user-agent",
+                "com.apple.findmymacmessenger",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "messages-facetime-off", title: "Stop Messages and FaceTime services", summary: "Stop Messages, FaceTime and call-history background agents.", category: .continuity,
+            saves: [.memory, .cpu, .network],
+            savesDetail: "imagent, callservicesd and call-history helpers stay resident while Messages and FaceTime are closed.",
+            loses: "Messages, FaceTime and Phone calls until turned back on", risk: .medium, level: .optIn,
+            mechanism: .launchAgents([
+                "com.apple.imagent", "com.apple.imautomatichistorydeletionagent",
+                "com.apple.messagesescrowd", "com.apple.telephonyutilities.callservicesd",
+                "com.apple.callhistoryd", "com.apple.CallHistorySyncHelper",
+                "com.apple.CallHistoryPluginHelper", "com.apple.cmfsyncagent",
+            ]),
             note: "After turning this off again, the services start when you next log in."),
     ]
 
