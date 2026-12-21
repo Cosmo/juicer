@@ -46,10 +46,8 @@ struct ContentView: View {
                 }
             }
         }
-        .sheet(isPresented: Binding(get: { model.report != nil }, set: { if !$0 { model.finishReport() } })) {
-            if let report = model.report {
-                ReportView(report: report)
-            }
+        .sheet(item: Binding(get: { model.report }, set: { if $0 == nil { model.finishReport() } })) { report in
+            ReportView(report: report)
         }
         .task {
             guard !ProcessInfo.processInfo.isRunningTests else { return }

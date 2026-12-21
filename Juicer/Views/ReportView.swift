@@ -76,6 +76,7 @@ struct ReportView: View {
         }
         .padding(20)
         .frame(width: 420)
+        .onExitCommand { model.finishReport() }
     }
 
     private var followUps: [String] {

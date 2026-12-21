@@ -34,7 +34,8 @@ enum Outcome: Equatable, Sendable {
     case skipped(String)
 }
 
-struct ApplyReport: Sendable {
+struct ApplyReport: Identifiable, Sendable {
+    let id = UUID()
     var outcomes: [String: Outcome] = [:]
     var followUps: Set<FollowUp> = []
     var adminCancelled = false
