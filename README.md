@@ -2,17 +2,17 @@
 
 Juicer frees CPU, GPU, disk I/O and network for apps when macOS runs on a Raspberry Pi. It turns off visual effects, animations and background work that a Pi can't spare, either one switch at a time or with a preset.
 
-None of them have been tested on a Pi yet. Switches marked **Unverified** in the app use a key or command that hasn't been confirmed on macOS 26 or 27.
+Switches marked **Unverified** in the app use a key or command that hasn't been confirmed on macOS 26 or 27.
 
 ## Presets
 
 | Preset | What it does |
 | --- | --- |
-| **Lite** | Visual effects, animations, and features that don't fit a Pi (Siri, Handoff, AirDrop, hibernation). You keep search, Photos and automatic updates. |
-| **Max** | Lite plus Spotlight indexing, Photos analysis, Live Text, App Store updates, Screen Time and wake for network. |
+| **Lite** | Visual effects, animations, and features that don't fit a Pi (Siri, Apple Intelligence, Handoff, AirDrop, hibernation). You keep search, Photos and automatic updates. |
+| **Max** | Lite plus Spotlight indexing, Photos analysis, Live Text, App Store updates, Screen Time, wake for network, and the background services for media analysis, in-app search, suggestions, HomeKit and widgets. |
 | **Apple Defaults** | Turns every switch off and restores the values Juicer saved. |
 
-Opt-in switches (1080p output, no macOS updates, Time Machine off, limiting iCloud sync) are never part of Lite or Max.
+Opt-in switches (1080p output, Shortcuts services, no macOS updates, Time Machine off, limiting iCloud sync) are never part of Lite or Max.
 
 ## How it works
 
@@ -53,7 +53,7 @@ The bundle identifier is `com.devranuenal.juicer`.
 ## Adding a switch
 
 1. Add an entry to [Catalog.swift](Juicer/Catalog/Catalog.swift) with a stable kebab-case ID, what it saves and what the user loses.
-2. Pick a mechanism: `prefs` for `defaults` keys, `pmset`, `launchAgent`, `display`, `solidWallpaper`, or `settingsPane` when there's no reliable key.
+2. Pick a mechanism: `prefs` for `defaults` keys, `pmset`, `spotlightIndexing`, `launchAgents`, `timeMachine`, `display`, `solidWallpaper`, or `settingsPane` when there's no reliable key.
 3. Set the level (`lite`, `max` or `optIn`), the risk, and the follow-up (Dock restart, relaunch, log out).
 4. Mark it `unverified` until it has been confirmed on macOS 26 or 27.
 5. Run the tests. `CatalogTests` checks IDs, presets and admin flags.

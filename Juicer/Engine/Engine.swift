@@ -82,7 +82,7 @@ struct Engine: Sendable {
         switch item.requirement {
         case .none: break
         case .sleep:
-            // Each power switch needs its own main setting; the Pi reports powernap and womp but not hibernatemode.
+            // Each power switch needs its own main setting; a Raspberry Pi reports powernap and womp but not hibernatemode.
             guard case .pmset(let settings) = item.mechanism, let main = settings.first,
                   pmsetValues()[main.name] != nil else { return "This computer doesn't have this sleep setting." }
         case .appleSilicon:
@@ -188,7 +188,7 @@ struct Engine: Sendable {
         case (.spotlightIndexing, _):
             return .success([.command(Command(executable: "/usr/bin/mdutil", arguments: ["-a", "-i", "on"], admin: true))])
         case (.launchAgents, .enabled(false)):
-            // Saved by an earlier version for a single agent that was already disabled.
+            // Older saved values stored one flag per switch; false meant the agent was already disabled.
             return .success([])
         case (.launchAgents(let labels), .disabledAgents(let alreadyDisabled)):
             return .success(enableSteps(labels.filter { !alreadyDisabled.contains($0) }))
