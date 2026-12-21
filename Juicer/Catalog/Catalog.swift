@@ -166,8 +166,7 @@ enum Catalog {
             mechanism: .settingsPane(SettingsPane(
                 location: "General › Language & Region",
                 url: "x-apple.systempreferences:com.apple.Localization-Settings.extension",
-                instruction: "Turn off Live Text.")),
-            unverified: true),
+                instruction: "Turn off Live Text."))),
     ]
 
     // MARK: - Siri and Apple Intelligence
@@ -189,7 +188,7 @@ enum Catalog {
                 location: "Apple Intelligence & Siri",
                 url: "x-apple.systempreferences:com.apple.Siri-Settings.extension",
                 instruction: "Turn off Apple Intelligence.")),
-            requirement: .appleSilicon, unverified: true),
+            requirement: .appleSilicon),
         Switch(
             id: "siri-services-off", title: "Stop Siri's background services", summary: "Siri and Siri AI stop running in the background.",
             category: .assistants,
@@ -255,8 +254,7 @@ enum Catalog {
             mechanism: .settingsPane(SettingsPane(
                 location: "Apple Account › iCloud",
                 url: "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings",
-                instruction: "Turn off iCloud Drive's Desktop & Documents Folders, and iCloud Photos.")),
-            unverified: true),
+                instruction: "Turn off iCloud Drive's Desktop & Documents Folders, and iCloud Photos."))),
         Switch(
             id: "screen-time-off", title: "Turn off Screen Time", summary: "Stop tracking app and website usage.", category: .background,
             saves: [.cpu],
@@ -265,8 +263,7 @@ enum Catalog {
             mechanism: .settingsPane(SettingsPane(
                 location: "Screen Time",
                 url: "x-apple.systempreferences:com.apple.Screen-Time-Settings.extension",
-                instruction: "Turn off App & Website Activity.")),
-            unverified: true),
+                instruction: "Turn off App & Website Activity."))),
     ]
 
     // MARK: - Continuity and sharing
