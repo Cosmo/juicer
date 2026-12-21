@@ -79,6 +79,66 @@ struct CatalogTests {
         let categorized = Category.allCases.reduce(0) { $0 + Catalog.items(in: $1).count }
         #expect(categorized == Catalog.all.count)
     }
+
+    @Test func adminFlagsMatchMechanisms() {
+        for item in Catalog.all {
+            let expected: Bool
+            switch item.mechanism {
+            case .prefs(let keys):
+                expected = keys.contains { $0.domain.hasPrefix("/Library/") }
+            case .pmset, .spotlightIndexing, .timeMachine:
+                expected = true
+            case .launchAgents, .solidWallpaper, .display, .settingsPane:
+                expected = false
+            }
+            #expect(item.needsAdmin == expected, "\(item.id)")
+        }
+    }
+
+    @Test func launchAgentSwitchesHaveValidUniqueLabels() {
+        var seen: Set<String> = []
+        for item in Catalog.all {
+            guard case .launchAgents(let labels) = item.mechanism else { continue }
+            #expect(!labels.isEmpty, "\(item.id)")
+            for label in labels {
+                #expect(label.hasPrefix("com.apple."), "\(item.id) \(label)")
+                #expect(!label.hasSuffix(".plist"), "\(item.id) \(label)")
+                #expect(seen.insert(label).inserted, "duplicate label \(label) in \(item.id)")
+            }
+        }
+    }
+
+    @Test func safariSwitchesHaveExpectedMetadata() {
+        let safariItems = Catalog.items(in: .safari)
+        #expect(!safariItems.isEmpty)
+        for item in safariItems {
+            #expect(!item.needsAdmin, "\(item.id)")
+            if case .prefs(let keys) = item.mechanism {
+                #expect(keys.allSatisfy { $0.domain == "com.apple.Safari" }, "\(item.id)")
+                #expect(item.followUp == .relaunchApps, "\(item.id)")
+                #expect(item.note?.contains("Full Disk Access") == true, "\(item.id)")
+            }
+        }
+        let safeBrowsing = Catalog.item("safari-safe-browsing-off")
+        #expect(safeBrowsing?.level == .optIn)
+        #expect(safeBrowsing?.risk == .high)
+    }
+
+    @Test func levelsMatchPresetTargets() {
+        for item in Catalog.all {
+            switch item.level {
+            case .lite:
+                #expect(Preset.lite.target(for: item) == true, "\(item.id)")
+                #expect(Preset.max.target(for: item) == true, "\(item.id)")
+            case .max:
+                #expect(Preset.lite.target(for: item) == false, "\(item.id)")
+                #expect(Preset.max.target(for: item) == true, "\(item.id)")
+            case .optIn:
+                #expect(Preset.lite.target(for: item) == nil, "\(item.id)")
+                #expect(Preset.max.target(for: item) == nil, "\(item.id)")
+            }
+        }
+    }
 }
 
 struct ValueTests {
