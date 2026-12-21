@@ -140,6 +140,9 @@ final class JuicerModel {
 
     func finishReport() {
         report = nil
+    }
+
+    func dismissChecklist() {
         checklist = []
         lastPreset = nil
     }

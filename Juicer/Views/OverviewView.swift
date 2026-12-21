@@ -36,14 +36,30 @@ struct OverviewView: View {
                                 Button("Open…") { model.openSettings(pane) }
                             }
                         } label: {
-                            Text(item.title)
-                            if let pane = item.settingsPane {
+                            if model.lastPreset == .appleDefaults, let pane = item.settingsPane {
+                                Text(pane.location)
                                 Text("System Settings › \(pane.location)")
+                            } else {
+                                Text(item.title)
+                                if let pane = item.settingsPane {
+                                    Text("System Settings › \(pane.location) — \(pane.instruction)")
+                                }
                             }
                         }
                     }
                 } header: {
-                    Text(model.lastPreset == .appleDefaults ? "Turn these back on in System Settings" : "Change these in System Settings")
+                    HStack {
+                        Text(model.lastPreset == .appleDefaults ? "Check these in System Settings" : "Change these in System Settings")
+                        Spacer()
+                        Button("Hide") { model.dismissChecklist() }
+                            .buttonStyle(.borderless)
+                    }
+                } footer: {
+                    if model.lastPreset == .appleDefaults {
+                        Text("Juicer can't read these settings. If you changed them earlier, turn them back on in System Settings.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
 
