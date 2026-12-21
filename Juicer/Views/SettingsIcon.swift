@@ -28,6 +28,7 @@ extension Category {
         case .assistants: .pink
         case .background: .green
         case .continuity: .indigo
+        case .safari: .cyan
         case .power: .orange
         }
     }

@@ -7,6 +7,7 @@ enum Category: String, CaseIterable, Identifiable, Sendable {
     case assistants
     case background
     case continuity
+    case safari
     case power
 
     var id: String { rawValue }
@@ -19,6 +20,7 @@ enum Category: String, CaseIterable, Identifiable, Sendable {
         case .assistants: "Siri & Apple Intelligence"
         case .background: "Downloads, Sync & Analytics"
         case .continuity: "Continuity & Sharing"
+        case .safari: "Safari"
         case .power: "Power & Sleep"
         }
     }
@@ -31,6 +33,7 @@ enum Category: String, CaseIterable, Identifiable, Sendable {
         case .assistants: "waveform"
         case .background: "arrow.down"
         case .continuity: "dot.radiowaves.left.and.right"
+        case .safari: "safari"
         case .power: "moon.fill"
         }
     }
@@ -43,6 +46,7 @@ enum Category: String, CaseIterable, Identifiable, Sendable {
         case .assistants: "Turn off assistants that keep services running in the background."
         case .background: "Control downloads, backups and sync that use the disk and network."
         case .continuity: "Turn off features for working with other Apple devices."
+        case .safari: "Stop Safari from preloading pages, rendering Start Page previews and running background services."
         case .power: "Make sleep cheaper on slow storage."
         }
     }
@@ -53,6 +57,8 @@ enum Category: String, CaseIterable, Identifiable, Sendable {
             "Turning a switch off brings back the standard animation."
         case .continuity:
             "These features may not work on a Raspberry Pi at all. Turning them off stops the services advertising and listening."
+        case .safari:
+            "Safari preference switches need Full Disk Access for Juicer and take effect when Safari reopens."
         case .power:
             "A switch is available only when this computer has that sleep setting."
         default:

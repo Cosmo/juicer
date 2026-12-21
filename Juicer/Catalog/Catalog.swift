@@ -2,7 +2,7 @@ import Foundation
 
 /// Every switch Juicer offers.
 enum Catalog {
-    static let all: [Switch] = visualEffects + animations + indexing + assistants + background + continuity + power
+    static let all: [Switch] = visualEffects + animations + indexing + assistants + background + continuity + safari + power
 
     static func item(_ id: String) -> Switch? { all.first { $0.id == id } }
 
@@ -555,6 +555,102 @@ enum Catalog {
                 "com.apple.CallHistoryPluginHelper", "com.apple.cmfsyncagent",
             ]),
             note: "After turning this off again, the services start when you next log in."),
+    ]
+
+    // MARK: - Safari
+
+    static let safari: [Switch] = [
+        Switch(
+            id: "safari-preload-off", title: "Don't preload Top Hit", summary: "Stop Safari from loading the top search result before you press Return.",
+            category: .safari,
+            saves: [.cpu, .memory, .network],
+            savesDetail: "Stops Safari from opening a hidden page and fetching its assets while you type in the address bar.",
+            loses: "Preloading the top search result before you press Return", risk: .low, level: .lite,
+            mechanism: .prefs([PrefKey(domain: "com.apple.Safari", key: "PreloadTopHit", value: .bool(false))]),
+            followUp: .relaunchApps,
+            note: "If it doesn't change, allow Juicer in Full Disk Access."),
+        Switch(
+            id: "safari-suggestions-off", title: "Turn off Safari search suggestions", summary: "Stop live Safari and search-engine suggestions while typing.",
+            category: .safari,
+            saves: [.cpu, .network],
+            savesDetail: "Stops per-keystroke network lookups to Apple's suggestion service and your search engine.",
+            loses: "Live search engine and Safari suggestions while typing in the address bar", risk: .low, level: .lite,
+            mechanism: .prefs([
+                PrefKey(domain: "com.apple.Safari", key: "UniversalSearchEnabled", value: .bool(false)),
+                PrefKey(domain: "com.apple.Safari", key: "SuppressSearchSuggestions", value: .bool(true)),
+            ]),
+            followUp: .relaunchApps,
+            note: "If it doesn't change, allow Juicer in Full Disk Access."),
+        Switch(
+            id: "safari-startpage-previews-off", title: "Turn off Start Page previews and background", summary: "Stop Safari from rendering website snapshots and Start Page artwork.",
+            category: .safari,
+            saves: [.gpu, .memory, .io],
+            savesDetail: "Avoids rendering and caching website thumbnails, Frequently Visited tiles and Start Page background images.",
+            loses: "Website snapshot previews, Frequently Visited sites and background images on Safari's Start Page", risk: .low, level: .lite,
+            mechanism: .prefs([
+                PrefKey(domain: "com.apple.Safari", key: "ShowFrecentsAsSnapshotsInStartPage", value: .bool(false)),
+                PrefKey(domain: "com.apple.Safari", key: "ShowFrequentlyVisitedSites", value: .bool(false)),
+                PrefKey(domain: "com.apple.Safari", key: "ShowBackgroundImageInFavorites", value: .bool(false)),
+            ]),
+            followUp: .relaunchApps,
+            note: "If it doesn't change, allow Juicer in Full Disk Access. Start Page sections customised inside Safari may also need turning off in Safari's Start Page settings."),
+        Switch(
+            id: "safari-highlights-off", title: "Turn off Safari Highlights and Siri suggestions", summary: "Hide Highlights and Siri suggestions on Safari's Start Page.",
+            category: .safari,
+            saves: [.cpu, .network],
+            savesDetail: "Stops Safari from populating Start Page Highlights and Siri suggestion cards.",
+            loses: "Highlights and Siri suggestions on Safari's Start Page", risk: .low, level: .lite,
+            mechanism: .prefs([
+                PrefKey(domain: "com.apple.Safari", key: "ShowHighlightsInFavorites", value: .bool(false)),
+                PrefKey(domain: "com.apple.Safari", key: "ShowSiriSuggestionsPreference", value: .bool(false)),
+            ]),
+            followUp: .relaunchApps,
+            note: "If it doesn't change, allow Juicer in Full Disk Access. Start Page sections customised inside Safari may also need turning off in Safari's Start Page settings."),
+        Switch(
+            id: "safari-quick-search-off", title: "Turn off Quick Website Search", summary: "Stop Safari from recording site search forms as you browse.",
+            category: .safari,
+            saves: [.cpu, .io],
+            savesDetail: "Stops Safari from indexing website search fields for address-bar shortcuts.",
+            loses: "Quick Website Search shortcuts in Safari's address bar", risk: .low, level: .max,
+            mechanism: .prefs([PrefKey(domain: "com.apple.Safari", key: "WebsiteSpecificSearchEnabled", value: .bool(false))]),
+            followUp: .relaunchApps,
+            note: "If it doesn't change, allow Juicer in Full Disk Access."),
+        Switch(
+            id: "safari-tile-retention-off", title: "Release background Safari tab tiles", summary: "Stop WebKit from keeping offscreen tab tiles cached in GPU memory.",
+            category: .safari,
+            saves: [.memory, .gpu],
+            savesDetail: "Lets WebKit discard backing tiles for hidden tabs instead of holding them in graphics memory.",
+            loses: "Instant redraws when switching back to background Safari tabs", risk: .low, level: .max,
+            mechanism: .prefs([PrefKey(
+                domain: "com.apple.Safari",
+                key: "com.apple.Safari.ContentPageGroupIdentifier.WebKit2AggressiveTileRetentionEnabled",
+                value: .bool(false))]),
+            followUp: .relaunchApps,
+            note: "If it doesn't change, allow Juicer in Full Disk Access."),
+        Switch(
+            id: "safari-webpush-off", title: "Stop Safari web push services", summary: "Stop background website push-notification daemons.",
+            category: .safari,
+            saves: [.memory, .cpu, .network],
+            savesDetail: "Stops webpushd and SafariNotificationAgent from staying resident for website notifications.",
+            loses: "Website push notifications while Safari is closed", risk: .low, level: .max,
+            mechanism: .launchAgents(["com.apple.webkit.webpushd", "com.apple.SafariNotificationAgent"]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "safari-safe-browsing-off", title: "Stop Safari Safe Browsing service", summary: "Stop the background phishing and malware database service.",
+            category: .safari,
+            saves: [.memory, .cpu, .io, .network],
+            savesDetail: "Safari.SafeBrowsing.Service stays resident even while Safari is closed and updates its database every few minutes.",
+            loses: "Phishing and malware warnings when opening fraudulent websites in Safari", risk: .high, level: .optIn,
+            mechanism: .launchAgents(["com.apple.Safari.SafeBrowsing.Service"]),
+            note: "After turning this off again, the service starts when you next log in."),
+        Switch(
+            id: "safari-password-breach-off", title: "Stop Safari password breach checks", summary: "Stop background checks for compromised saved passwords.",
+            category: .safari,
+            saves: [.cpu, .memory, .network],
+            savesDetail: "Stops Safari.PasswordBreachAgent from running periodic credential-breach lookups.",
+            loses: "Warnings when a saved password appears in a known data breach", risk: .medium, level: .optIn,
+            mechanism: .launchAgents(["com.apple.Safari.PasswordBreachAgent"]),
+            note: "After turning this off again, the service starts when you next log in."),
     ]
 
     // MARK: - Power and sleep
