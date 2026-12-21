@@ -42,7 +42,7 @@ struct SwitchRow: View {
             InfoButton(item: item)
             // A fixed width keeps the ⓘ buttons in one column whether a row has a toggle or a button.
             control
-                .frame(width: 72, alignment: .trailing)
+                .frame(width: 80, alignment: .trailing)
         }
     }
 
@@ -91,6 +91,8 @@ struct InfoButton: View {
         } label: {
             Image(systemName: "info.circle")
                 .foregroundStyle(.secondary)
+                .frame(width: 24, height: 24)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
         .help("More about \(item.title.lowercased())")

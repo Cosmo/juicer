@@ -11,7 +11,7 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $selection) {
+            List(selection: Binding(get: { selection }, set: { if let value = $0 { selection = value } })) {
                 Label {
                     Text("Juicer")
                 } icon: {
@@ -30,12 +30,13 @@ struct ContentView: View {
                     }
                 }
             }
-            .navigationSplitViewColumnWidth(min: 210, ideal: 230)
+            .navigationSplitViewColumnWidth(min: 210, ideal: 230, max: 280)
         } detail: {
             Group {
                 switch selection {
                 case .category(let category):
                     CategoryView(category: category)
+                        .id(category)
                 default:
                     OverviewView(selection: $selection)
                 }
