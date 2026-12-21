@@ -112,9 +112,9 @@ enum Preset: String, CaseIterable, Identifiable, Sendable {
     var summary: String {
         switch self {
         case .lite:
-            "Visual effects, animations and features that don't fit a Raspberry Pi. You keep search, Photos and automatic updates."
+            "Visual effects, animations, telemetry, ads, Tips, Game Center, Safari preloading and Continuity helpers that don't fit a Raspberry Pi. You keep search, Photos and automatic updates."
         case .max:
-            "Lite, plus indexing, media and Photos analysis, App Store updates, Screen Time, widgets and HomeKit. Search, Photos features, widgets and Home stop working."
+            "Lite, plus Spotlight importers, media and Photos analysis, proactive ML, speech and translation, App Store updates, Screen Time, Family controls, widgets, News, HomeKit, stickers, Trial and Safari tab tiles. Search, Photos features, widgets and Home stop working."
         case .appleDefaults:
             "Puts back every setting Juicer changed. Settings you changed yourself stay as they are."
         }

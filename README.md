@@ -8,11 +8,11 @@ Switches that haven't been confirmed on macOS 26 or 27 carry a note in their inf
 
 | Preset | What it does |
 | --- | --- |
-| **Lite** | Visual effects, animations, and features that don't fit a Pi (Siri, Apple Intelligence, Handoff, AirDrop, hibernation). You keep search, Photos and automatic updates. |
-| **Max** | Lite plus Spotlight indexing, Photos analysis, Live Text, App Store updates, Screen Time, wake for network, and the background services for media analysis, in-app search, suggestions, HomeKit and widgets. |
+| **Lite** | Visual effects, animations, telemetry, ad privacy, Tips, Game Center, App Store campaigns, Safari preloading and previews, and features that don't fit a Pi (Siri, Apple Intelligence, Continuity, Handoff, AirDrop, hibernation). You keep search, Photos and automatic updates. |
+| **Max** | Lite plus Spotlight indexing and importers, Photos and media analysis, Live Text, proactive and Biome/ML helpers, translation and dictation, App Store updates, Screen Time, Family controls, stickers and call AI, Trial experiments, wake for network, Safari Quick Website Search, background tab tile release and web push, HomeKit, News/TV/Live Activities and widgets. |
 | **Apple Defaults** | Turns off every switch Juicer changed and restores the values it saved. Settings you changed yourself stay as they are. |
 
-Opt-in switches (1080p output, Shortcuts services, no macOS updates, Time Machine off, limiting iCloud sync) are never part of Lite or Max.
+Opt-in switches (1080p output, Shortcuts services, no macOS updates, Time Machine off, limiting iCloud sync, Media Library and iOS device sync, iCloud Photos sync, Mail, Messages and FaceTime, Find My, Safari Safe Browsing and password breach checks) are never part of Lite or Max.
 
 ## How it works
 
@@ -36,7 +36,7 @@ xcodebuild -project Juicer.xcodeproj -scheme Juicer build
 xcodebuild -project Juicer.xcodeproj -scheme Juicer test
 ```
 
-Or open `Juicer.xcodeproj` in Xcode and run the **Juicer** scheme. The app isn't sandboxed, because it changes other apps' preferences and runs system tools. Reduce Transparency and Reduce Motion need Full Disk Access for Juicer.
+Or open `Juicer.xcodeproj` in Xcode and run the **Juicer** scheme. The app isn't sandboxed, because it changes other apps' preferences and runs system tools. Reduce Transparency, Reduce Motion and Safari preference switches need Full Disk Access for Juicer.
 
 The bundle identifier is `com.devranuenal.juicer`.
 
