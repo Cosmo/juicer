@@ -222,17 +222,21 @@ enum Catalog {
             mechanism: .launchAgents([
                 "com.apple.campo", "com.apple.assistantd", "com.apple.siriinferenced",
                 "com.apple.siriknowledged", "com.apple.sirittsd",
+                "com.apple.assistant_cdmd", "com.apple.assistant_service", "com.apple.SiriTTSTrainingAgent",
             ]),
             note: "After turning this off again, the services start when you next log in."),
         Switch(
             id: "ai-services-off", title: "Stop Apple Intelligence services", summary: "This computer can't use Apple Intelligence, but its services run anyway.",
             category: .assistants,
-            saves: [.memory, .cpu],
-            savesDetail: "On a Pi 500+, six Apple Intelligence services held about 180 MB although Apple Intelligence isn't available there.",
+            saves: [.memory, .cpu, .network],
+            savesDetail: "Apple Intelligence, Private Cloud Compute, Image Playground and generative helpers still run on machines without Apple Intelligence.",
             loses: "Nothing on a computer without Apple Intelligence", risk: .low, level: .lite,
             mechanism: .launchAgents([
                 "com.apple.intelligenceplatformd", "com.apple.intelligencetasksd", "com.apple.generativeexperiencesd",
                 "com.apple.intelligenceflowd", "com.apple.intelligencecontextd", "com.apple.visualintelligenced",
+                "com.apple.imageplaygroundd", "com.apple.privatecloudcomputed", "com.apple.GenerativeFunctions.agentstored",
+                "com.apple.ModelCatalogAgent", "com.apple.knowledgeconstructiond", "com.apple.textcomposerd",
+                "com.apple.siriusergroundingd",
             ]),
             requirement: .noAppleSilicon,
             note: "After turning this off again, the services start when you next log in."),

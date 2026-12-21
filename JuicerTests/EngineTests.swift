@@ -85,7 +85,13 @@ struct EngineStateTests {
         """))
         #expect(await engine.state(of: item) == .off)
 
-        let all = ["intelligenceplatformd", "intelligencetasksd", "generativeexperiencesd", "intelligenceflowd", "intelligencecontextd", "visualintelligenced"]
+        let all = [
+            "intelligenceplatformd", "intelligencetasksd", "generativeexperiencesd",
+            "intelligenceflowd", "intelligencecontextd", "visualintelligenced",
+            "imageplaygroundd", "privatecloudcomputed", "GenerativeFunctions.agentstored",
+            "ModelCatalogAgent", "knowledgeconstructiond", "textcomposerd",
+            "siriusergroundingd",
+        ]
         platform.fakeShell.respond("/bin/launchctl print-disabled gui/501",
                                    .ok(all.map { "\t\t\"com.apple.\($0)\" => disabled" }.joined(separator: "\n")))
         #expect(await engine.state(of: item) == .on)
@@ -216,7 +222,11 @@ struct EngineApplyTests {
             if case .command(let command) = step { return command.arguments.last }
             return nil
         }
-        #expect(enabled == ["gui/501/com.apple.campo", "gui/501/com.apple.assistantd", "gui/501/com.apple.siriinferenced", "gui/501/com.apple.siriknowledged"])
+        #expect(enabled == [
+            "gui/501/com.apple.campo", "gui/501/com.apple.assistantd", "gui/501/com.apple.siriinferenced",
+            "gui/501/com.apple.siriknowledged", "gui/501/com.apple.assistant_cdmd",
+            "gui/501/com.apple.assistant_service", "gui/501/com.apple.SiriTTSTrainingAgent",
+        ])
     }
 
     @Test func singleAgentValuesFromEarlierVersionsStillRevert() {
