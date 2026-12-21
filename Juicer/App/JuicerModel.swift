@@ -31,7 +31,15 @@ final class JuicerModel {
     // MARK: - State
 
     func refresh() async {
+        guard !isLoading, !isApplying else { return }
         isLoading = true
+        defer { isLoading = false }
+        await reload()
+        checklist = []
+        lastPreset = nil
+    }
+
+    private func reload() async {
         let engine = engine
         var fresh: [String: SwitchState] = [:]
         // Reading runs blocking processes, so only a few run at once to keep Swift's
@@ -52,7 +60,6 @@ final class JuicerModel {
         states = fresh
         savedIDs = Set(await store.all().keys)
         desired = fresh.compactMapValues(\.isOn)
-        isLoading = false
     }
 
     func state(_ item: Switch) -> SwitchState? { states[item.id] }
@@ -118,12 +125,13 @@ final class JuicerModel {
     // MARK: - Applying
 
     func apply() async {
+        guard !isApplying, !isLoading else { return }
         let changes = pendingChanges
         guard !changes.isEmpty else { return }
         isApplying = true
         let result = await engine.apply(changes, store: store)
+        await reload()
         isApplying = false
-        await refresh()
         report = result
     }
 

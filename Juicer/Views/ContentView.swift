@@ -65,18 +65,20 @@ struct ApplyBar: View {
     var body: some View {
         HStack(spacing: 12) {
             let count = model.pendingChanges.count
-            Text(count == 1 ? "1 change not applied" : "\(count) changes not applied")
+            Text(model.isApplying
+                ? "Applying changes…"
+                : (count == 1 ? "1 change not applied" : "\(count) changes not applied"))
                 .foregroundStyle(.secondary)
             Spacer()
             if model.isApplying {
                 ProgressView().controlSize(.small)
             }
             Button("Revert") { model.discard() }
-                .disabled(model.isApplying)
+                .disabled(model.isLoading || model.isApplying)
             Button("Apply") { Task { await model.apply() } }
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
-                .disabled(model.isApplying)
+                .disabled(model.isLoading || model.isApplying)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)

@@ -69,7 +69,7 @@ struct SwitchRow: View {
                 .toggleStyle(.switch)
                 .controlSize(.small)
                 .labelsHidden()
-                .disabled(model.isApplying)
+                .disabled(model.isLoading || model.isApplying)
         default:
             Toggle(item.title, isOn: .constant(false))
                 .toggleStyle(.switch)

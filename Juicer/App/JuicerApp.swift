@@ -15,6 +15,7 @@ struct JuicerApp: App {
             CommandGroup(after: .toolbar) {
                 Button("Refresh") { Task { await model.refresh() } }
                     .keyboardShortcut("r")
+                    .disabled(model.isLoading || model.isApplying)
             }
         }
     }
