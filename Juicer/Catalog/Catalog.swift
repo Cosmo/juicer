@@ -442,7 +442,7 @@ enum Catalog {
             ]),
             note: "After turning this off again, the services start when you next log in."),
         Switch(
-            id: "social-stickers-off", title: "Stop stickers, Shared with You and call AI", summary: "Stop Shared with You syndication, sticker indexing and call transcription helpers.", category: .background,
+            id: "social-stickers-off", title: "Stop stickers, Shared with You and call transcription", summary: "Stop Shared with You syndication, sticker indexing and call transcription helpers.", category: .background,
             saves: [.cpu, .memory, .io],
             savesDetail: "Stops sociallayerd, stickersd, avatarsd, callintelligenced and facetimemessagestored. Mail, Messages and FaceTime still open and work normally.",
             loses: "Shared with You links, stickers, Memoji, call transcription and FaceTime voicemail indexing", risk: .low, level: .max,

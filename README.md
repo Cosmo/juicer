@@ -9,7 +9,7 @@ Switches that haven't been confirmed on macOS 26 or 27 carry a note in their inf
 | Preset | What it does |
 | --- | --- |
 | **Lite** | Visual effects, animations, telemetry, ad privacy, Tips, Game Center, App Store campaigns, Safari preloading and previews, and features that don't fit a Pi (Siri, Apple Intelligence, Continuity, Handoff, AirDrop, hibernation). You keep search, Photos and automatic updates. |
-| **Max** | Lite plus Spotlight indexing and importers, Photos and media analysis, Live Text, proactive and Biome/ML helpers, translation and dictation, App Store updates, Screen Time, Family controls, stickers and call AI, Trial experiments, wake for network, Safari Quick Website Search, background tab tile release and web push, HomeKit, News/TV/Live Activities and widgets. |
+| **Max** | Lite plus Spotlight indexing and importers, Photos and media analysis, Live Text, proactive and Biome/ML helpers, translation and dictation, App Store updates, Screen Time, Family controls, stickers and call transcription, Trial experiments, wake for network, Safari Quick Website Search, background tab tile release and web push, HomeKit, News/TV/Live Activities and widgets. |
 | **Apple Defaults** | Turns off every switch Juicer changed and restores the values it saved. Settings you changed yourself stay as they are. |
 
 Opt-in switches (1080p output, Shortcuts services, no macOS updates, Time Machine off, limiting iCloud sync, Media Library and iOS device sync, iCloud Photos sync, Mail, Messages and FaceTime, Find My, Safari Safe Browsing and password breach checks) are never part of Lite or Max.
