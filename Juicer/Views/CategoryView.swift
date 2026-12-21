@@ -61,6 +61,7 @@ struct SwitchRow: View {
         case .manual:
             if let pane = item.settingsPane {
                 Button("Open…") { model.openSettings(pane) }
+                    .accessibilityLabel("Open \(pane.location) in System Settings")
             }
         case .on, .off:
             Toggle(item.title, isOn: Binding(
@@ -76,6 +77,7 @@ struct SwitchRow: View {
                 .controlSize(.small)
                 .labelsHidden()
                 .disabled(true)
+                .accessibilityHint(subtitle)
         }
     }
 }
@@ -95,7 +97,8 @@ struct InfoButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .help("More about \(item.title.lowercased())")
+        .accessibilityLabel("More about \(item.title)")
+        .help("More about \(item.title)")
         .popover(isPresented: $isShown, arrowEdge: .trailing) {
             InfoPopover(item: item)
         }
@@ -116,21 +119,25 @@ private struct InfoPopover: View {
                     Text("Frees up").foregroundStyle(.secondary)
                     Text(ListFormatter.localizedString(byJoining: item.saves.map(\.rawValue)))
                 }
+                .accessibilityElement(children: .combine)
                 GridRow {
                     Text("You lose").foregroundStyle(.secondary)
                     Text(item.loses)
                 }
+                .accessibilityElement(children: .combine)
                 if let followUp = item.followUp.label {
                     GridRow {
                         Text("When").foregroundStyle(.secondary)
                         Text(followUp)
                     }
+                    .accessibilityElement(children: .combine)
                 }
                 if let pane = item.settingsPane {
                     GridRow {
                         Text("Where").foregroundStyle(.secondary)
                         Text("System Settings › \(pane.location). \(pane.instruction)")
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
             if item.needsAdmin || item.note != nil || item.unverified || item.risk == .high {

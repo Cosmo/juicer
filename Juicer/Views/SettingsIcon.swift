@@ -15,6 +15,7 @@ struct SettingsIcon: View {
                     .font(.system(size: size * 0.55, weight: .semibold))
                     .foregroundStyle(.white)
             }
+            .accessibilityHidden(true)
     }
 }
 
@@ -44,6 +45,7 @@ struct PaneHeader: View {
             SettingsIcon(symbol: symbol, color: color, size: 52)
             Text(title)
                 .font(.title2.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
             Text(summary)
                 .font(.callout)
                 .foregroundStyle(.secondary)

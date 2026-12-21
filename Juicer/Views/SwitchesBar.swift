@@ -27,6 +27,7 @@ struct SwitchesBar: View {
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
+            .accessibilityElement(children: .combine)
 
             GeometryReader { geometry in
                 let gaps = CGFloat(max(active.count - 1, 0)) * 1.5
@@ -44,6 +45,7 @@ struct SwitchesBar: View {
             }
             .frame(height: 14)
             .animation(reduceMotion ? nil : .default, value: segments.map(\.on))
+            .accessibilityHidden(true)
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), alignment: .leading)], alignment: .leading, spacing: 8) {
                 ForEach(segments, id: \.category) { segment in
@@ -63,6 +65,7 @@ struct SwitchesBar: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("\(segment.category.title), \(segment.on) of \(segment.total) on")
                     .help("Show \(segment.category.title)")
                 }
             }

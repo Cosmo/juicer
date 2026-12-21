@@ -26,6 +26,7 @@ private struct PresetTile: View {
         Button(action: action) {
             VStack(spacing: 8) {
                 DesktopPreview(preset: preset)
+                    .accessibilityHidden(true)
                     .frame(width: 132, height: 86)
                     .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                     .overlay {

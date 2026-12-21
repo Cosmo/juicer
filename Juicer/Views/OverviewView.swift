@@ -34,6 +34,7 @@ struct OverviewView: View {
                         LabeledContent {
                             if let pane = item.settingsPane {
                                 Button("Open…") { model.openSettings(pane) }
+                                    .accessibilityLabel("Open \(pane.location) in System Settings")
                             }
                         } label: {
                             if model.lastPreset == .appleDefaults, let pane = item.settingsPane {
