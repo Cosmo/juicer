@@ -264,11 +264,48 @@ enum Catalog {
         Switch(
             id: "analytics-off", title: "Don't share analytics", summary: "Stop sending diagnostics and usage data to Apple.", category: .background,
             saves: [.cpu, .network],
-            savesDetail: "No diagnostic and usage data submissions.",
-            loses: "Nothing you'd notice", risk: .low, level: .lite,
-            mechanism: .prefs([PrefKey(
-                domain: "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory",
-                key: "AutoSubmit", value: .bool(false))])),
+            savesDetail: "Stops automatic crash, beta seed and third-party diagnostic submissions.",
+            loses: "Automatic diagnostic, beta and third-party crash submissions", risk: .low, level: .lite,
+            mechanism: .prefs([
+                PrefKey(
+                    domain: "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory",
+                    key: "AutoSubmit", value: .bool(false)),
+                PrefKey(
+                    domain: "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory",
+                    key: "ThirdPartyDataSubmit", value: .bool(false)),
+                PrefKey(
+                    domain: "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory",
+                    key: "SeedAutoSubmit", value: .bool(false)),
+            ])),
+        Switch(
+            id: "analytics-services-off", title: "Stop analytics and telemetry services", summary: "Stop background diagnostics, Differential Privacy and usage reporting.", category: .background,
+            saves: [.cpu, .memory, .network],
+            savesDetail: "analyticsagent, diagnostics_agent and other telemetry helpers run periodic checks and submissions even when analytics sharing is off.",
+            loses: "Diagnostics, Differential Privacy and usage telemetry submissions", risk: .low, level: .lite,
+            mechanism: .launchAgents([
+                "com.apple.analyticsagent", "com.apple.dprivacyd", "com.apple.diagnostics_agent",
+                "com.apple.metrickitd", "com.apple.geoanalyticsd", "com.apple.inputanalyticsd",
+                "com.apple.appleseed.seedusaged", "com.apple.loginwindow.LWWeeklyMessageTracer",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "ad-privacy-off", title: "Stop ad privacy and attribution services", summary: "Stop Apple advertising and promoted-content background agents.", category: .background,
+            saves: [.cpu, .io, .network],
+            savesDetail: "adprivacyd and promotedcontentd run periodic ad-attribution and disk housekeeping tasks in the background.",
+            loses: "Personalised ads and ad attribution in Apple apps", risk: .low, level: .lite,
+            mechanism: .launchAgents([
+                "com.apple.ap.adprivacyd", "com.apple.ap.promotedcontentd",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "personalized-ads-off", title: "Turn off personalised Apple ads", summary: "Turn off ad personalisation and the advertising identifier.", category: .background,
+            saves: [.network],
+            savesDetail: "Stops Apple apps from requesting personalised ad profiles.",
+            loses: "Personalised ads in Apple apps", risk: .low, level: .lite,
+            mechanism: .prefs([
+                PrefKey(domain: "com.apple.AdLib", key: "allowApplePersonalizedAdvertising", value: .bool(false)),
+                PrefKey(domain: "com.apple.AdLib", key: "allowIdentifierForAdvertising", value: .bool(false)),
+            ])),
         Switch(
             id: "auto-update-download-off", title: "Turn off automatic macOS updates", summary: "Updates are no longer downloaded or installed automatically.", category: .background,
             saves: [.network, .io, .storage],

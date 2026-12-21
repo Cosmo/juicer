@@ -151,11 +151,13 @@ struct EngineApplyTests {
         #expect(report.outcomes["mission-control-fast"] == .done)
         #expect(report.followUps == [.restartDock])
 
-        // One prompt with just the admin command.
+        // One prompt with just the admin commands.
         let batches = platform.fakeAdmin.recordedBatches
         #expect(batches.count == 1)
         #expect(batches.first?.map(\.shellLine) == [
             "/usr/bin/defaults write '/Library/Application Support/CrashReporter/DiagnosticMessagesHistory' AutoSubmit -bool false",
+            "/usr/bin/defaults write '/Library/Application Support/CrashReporter/DiagnosticMessagesHistory' ThirdPartyDataSubmit -bool false",
+            "/usr/bin/defaults write '/Library/Application Support/CrashReporter/DiagnosticMessagesHistory' SeedAutoSubmit -bool false",
         ])
 
         let calls = platform.fakeShell.recordedCalls
@@ -321,7 +323,7 @@ struct EngineApplyTests {
     @Test func partialAdminBatchFailureMarksOnlyFailedSwitchAndDropsItsSavedValue() async {
         let platform = FakePlatform()
         platform.fakeShell.respond("/usr/bin/mdutil -s /", .ok("/:\n\tIndexing enabled.\n"))
-        platform.fakeAdmin.outcome = .finished([0, 1])
+        platform.fakeAdmin.outcome = .finished([0, 1, 1, 1])
         let engine = Engine(platform: platform)
         let store = temporaryStore()
 
