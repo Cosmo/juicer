@@ -65,7 +65,6 @@ enum Catalog {
             savesDetail: "Hiding desktop widgets leaves chronod running. On a Pi 500+, chronod and weatherd held about 88 MB and used 6 s of processor time at every start.",
             loses: "All widgets, including those in Notification Center", risk: .low, level: .max,
             mechanism: .launchAgents(["com.apple.chronod", "com.apple.weatherd"]),
-            unverified: true,
             note: "After turning this off again, the services start when you next log in."),
         Switch(
             id: "stage-manager-off", title: "Turn off Stage Manager", summary: "No live previews of window groups.", category: .visualEffects,
@@ -183,7 +182,6 @@ enum Catalog {
             savesDetail: "mediaanalysisd held about 144 MB and used 15 s of processor time at every start on a Pi 500+.",
             loses: "Live Text, Visual Look Up, and people and scene recognition in Photos", risk: .medium, level: .max,
             mechanism: .launchAgents(["com.apple.mediaanalysisd"]),
-            unverified: true,
             note: "After turning this off again, the services start when you next log in."),
         Switch(
             id: "corespotlight-off", title: "Stop in-app search indexing", summary: "Apps stop adding their content to search.",
@@ -192,8 +190,7 @@ enum Catalog {
             savesDetail: "Turning off Spotlight indexing leaves corespotlightd running. On a Pi 500+ it held about 93 MB and used 6 s of processor time at every start.",
             loses: "Search inside Mail, Notes, Messages and other apps", risk: .medium, level: .max,
             mechanism: .launchAgents(["com.apple.corespotlightd"]),
-            unverified: true,
-            note: "After turning this off again, the services start when you next log in."),
+            note: "Contacts logs that it can't reach search for a few seconds after each start. That costs no measurable processor time. After turning this off again, the service starts when you next log in."),
     ]
 
     // MARK: - Siri and Apple Intelligence
@@ -246,7 +243,6 @@ enum Catalog {
             savesDetail: "On a Pi 500+ these five services held about 248 MB and used 16 s of processor time at every start.",
             loses: "Siri Suggestions, app and contact predictions, Spotlight web suggestions and Significant Locations", risk: .medium, level: .max,
             mechanism: .launchAgents(["com.apple.duetexpertd", "com.apple.suggestd", "com.apple.knowledge-agent", "com.apple.parsecd", "com.apple.routined"]),
-            unverified: true,
             note: "After turning this off again, the services start when you next log in."),
         Switch(
             id: "shortcuts-services-off", title: "Stop Shortcuts services", summary: "Shortcuts and automations stop running.",
@@ -255,7 +251,6 @@ enum Catalog {
             savesDetail: "siriactionsd was the busiest service after a restart on a Pi 500+: 22 s of processor time and about 125 MB together with siriappintentsd.",
             loses: "The Shortcuts app, automations and Siri actions", risk: .medium, level: .optIn,
             mechanism: .launchAgents(["com.apple.siriactionsd", "com.apple.siriappintentsd"]),
-            unverified: true,
             note: "After turning this off again, the services start when you next log in."),
     ]
 
@@ -344,7 +339,6 @@ enum Catalog {
             savesDetail: "homed held about 85 MB and used 8 s of processor time at every start on a Pi 500+.",
             loses: "The Home app and HomeKit accessories", risk: .low, level: .max,
             mechanism: .launchAgents(["com.apple.homed"]),
-            unverified: true,
             note: "After turning this off again, the services start when you next log in."),
     ]
 
