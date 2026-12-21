@@ -133,7 +133,7 @@ private struct InfoPopover: View {
                     }
                 }
             }
-            if item.needsAdmin || item.note != nil || item.unverified || item.risk > .low {
+            if item.needsAdmin || item.note != nil || item.unverified || item.risk == .high {
                 Divider()
                 VStack(alignment: .leading, spacing: 4) {
                     if item.risk == .high {
