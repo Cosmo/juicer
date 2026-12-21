@@ -3,6 +3,7 @@ import SwiftUI
 /// How many switches are on in each category, as one bar like Storage in System Settings.
 struct SwitchesBar: View {
     @Environment(JuicerModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var selection: SidebarItem?
 
     private var segments: [(category: Category, on: Int, total: Int)] {
@@ -13,33 +14,36 @@ struct SwitchesBar: View {
     }
 
     var body: some View {
-        let total = max(segments.map(\.total).reduce(0, +), 1)
-        let on = segments.map(\.on).reduce(0, +)
+        let rawTotal = segments.reduce(0) { $0 + $1.total }
+        let total = max(rawTotal, 1)
+        let on = segments.reduce(0) { $0 + $1.on }
+        let active = segments.filter { $0.on > 0 }
 
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Switches on")
                 Spacer()
-                Text("\(on) of \(segments.map(\.total).reduce(0, +))")
+                Text("\(on) of \(rawTotal)")
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
 
             GeometryReader { geometry in
+                let gaps = CGFloat(max(active.count - 1, 0)) * 1.5
+                let usable = max(geometry.size.width - gaps, 0)
                 HStack(spacing: 1.5) {
-                    ForEach(segments.filter { $0.on > 0 }, id: \.category) { segment in
+                    ForEach(active, id: \.category) { segment in
                         Rectangle()
                             .fill(segment.category.color.gradient)
-                            .frame(width: max(geometry.size.width * CGFloat(segment.on) / CGFloat(total) - 1.5, 2))
+                            .frame(width: max(usable * CGFloat(segment.on) / CGFloat(total), 2))
                     }
-                    Spacer(minLength: 0)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .background(Color.primary.opacity(0.08))
                 .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             }
             .frame(height: 14)
-            .animation(.default, value: on)
+            .animation(reduceMotion ? nil : .default, value: segments.map(\.on))
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), alignment: .leading)], alignment: .leading, spacing: 8) {
                 ForEach(segments, id: \.category) { segment in
