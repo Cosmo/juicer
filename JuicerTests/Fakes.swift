@@ -46,23 +46,49 @@ final class FakeAdmin: AdminRunner, @unchecked Sendable {
 }
 
 final class FakePlatform: Platform, @unchecked Sendable {
+    private let lock = NSLock()
     let fakeShell = FakeShell()
     let fakeAdmin = FakeAdmin()
     var shell: Shell { fakeShell }
     var admin: AdminRunner { fakeAdmin }
     var userID: UInt32 { 501 }
-    var brand = "Cortex-A76"
-    var display: DisplayInfo?
-    var wallpapers: [URL] = [URL(fileURLWithPath: "/Users/me/Pictures/photo.heic")]
-    private(set) var setModes: [DisplayMode] = []
+
+    private var _brand = "Cortex-A76"
+    var brand: String {
+        get { lock.withLock { _brand } }
+        set { lock.withLock { _brand = newValue } }
+    }
+
+    private var _display: DisplayInfo?
+    var display: DisplayInfo? {
+        get { lock.withLock { _display } }
+        set { lock.withLock { _display = newValue } }
+    }
+
+    private var _wallpapers: [URL] = [URL(fileURLWithPath: "/Users/me/Pictures/photo.heic")]
+    var wallpapers: [URL] {
+        get { lock.withLock { _wallpapers } }
+        set { lock.withLock { _wallpapers = newValue } }
+    }
+
+    private var _missingFiles: Set<String> = []
+    var missingFiles: Set<String> {
+        get { lock.withLock { _missingFiles } }
+        set { lock.withLock { _missingFiles = newValue } }
+    }
+
+    private var _setModes: [DisplayMode] = []
+    var setModes: [DisplayMode] { lock.withLock { _setModes } }
 
     func cpuBrand() -> String { brand }
-    func fileExists(_ path: String) -> Bool { true }
+    func fileExists(_ path: String) -> Bool { lock.withLock { !_missingFiles.contains(path) } }
     func mainDisplay() async -> DisplayInfo? { display }
 
     func setMainDisplayMode(_ mode: DisplayMode) async -> Bool {
-        setModes.append(mode)
-        display?.current = mode
+        lock.withLock {
+            _setModes.append(mode)
+            _display?.current = mode
+        }
         return true
     }
 

@@ -22,5 +22,10 @@ struct JuicerApp: App {
 }
 
 extension ProcessInfo {
-    var isRunningTests: Bool { environment["XCTestConfigurationFilePath"] != nil }
+    var isRunningTests: Bool {
+        environment["XCTestConfigurationFilePath"] != nil
+            || environment["XCTestBundlePath"] != nil
+            || environment["XCTestSessionIdentifier"] != nil
+            || NSClassFromString("XCTestCase") != nil
+    }
 }

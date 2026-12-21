@@ -67,6 +67,18 @@ struct CatalogTests {
             #expect(FileManager.default.fileExists(atPath: Catalog.solidWallpaperDirectory + "/" + file))
         }
     }
+
+    @Test func switchesHaveDescriptionsAndBelongToCategories() {
+        for item in Catalog.all {
+            #expect(!item.title.isEmpty, "\(item.id)")
+            #expect(!item.summary.isEmpty, "\(item.id)")
+            #expect(!item.saves.isEmpty, "\(item.id)")
+            #expect(!item.savesDetail.isEmpty, "\(item.id)")
+            #expect(!item.loses.isEmpty, "\(item.id)")
+        }
+        let categorized = Category.allCases.reduce(0) { $0 + Catalog.items(in: $1).count }
+        #expect(categorized == Catalog.all.count)
+    }
 }
 
 struct ValueTests {

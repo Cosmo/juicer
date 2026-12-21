@@ -71,4 +71,34 @@ struct ModelTests {
         model.discard()
         #expect(model.pendingChanges.isEmpty)
     }
+
+    @Test func matchingPresetIsNilBeforeFirstRefresh() {
+        let model = JuicerModel(engine: Engine(platform: FakePlatform()), store: temporaryStore())
+        #expect(model.matchingPreset == nil)
+    }
+
+    @Test func applyRefreshesStateUpdatesSavedIDsAndKeepsChecklistOnDismiss() async {
+        let (model, _) = await model()
+        model.choose(.max)
+        await model.apply()
+        #expect(model.report != nil)
+        #expect(!model.savedIDs.isEmpty)
+        #expect(!model.checklist.isEmpty)
+        model.finishReport()
+        #expect(model.report == nil)
+        #expect(!model.checklist.isEmpty)
+        model.dismissChecklist()
+        #expect(model.checklist.isEmpty)
+        #expect(model.lastPreset == nil)
+    }
+
+    @Test func refreshClearsStaleChecklistAndPreset() async {
+        let (model, _) = await model()
+        model.choose(.lite)
+        #expect(!model.checklist.isEmpty)
+        #expect(model.lastPreset == .lite)
+        await model.refresh()
+        #expect(model.checklist.isEmpty)
+        #expect(model.lastPreset == nil)
+    }
 }

@@ -290,6 +290,62 @@ struct EngineApplyTests {
         _ = await engine.apply([Change(id: "solid-wallpaper", turnOn: false)], store: store)
         #expect(platform.wallpapers == photo)
     }
+
+    @Test func savedStorePersistsAcrossInstancesAndRecoversFromCorruptJSON() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("juicer-store-\(UUID().uuidString)")
+        let url = directory.appendingPathComponent("saved-values.json")
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let value = SavedValue.prefs([SavedPref(domain: "com.apple.dock", key: "launchanim", currentHost: false, value: .bool(true))])
+        let writer = SavedStore(url: url)
+        try await writer.set(value, for: "dock-launch-bounce-off")
+
+        let reader = SavedStore(url: url)
+        #expect(await reader.value(for: "dock-launch-bounce-off") == value)
+
+        try Data("not json".utf8).write(to: url)
+        let recovered = SavedStore(url: url)
+        #expect(await recovered.all().isEmpty)
+    }
+
+    @Test func partialAdminBatchFailureMarksOnlyFailedSwitchAndDropsItsSavedValue() async {
+        let platform = FakePlatform()
+        platform.fakeShell.respond("/usr/bin/mdutil -s /", .ok("/:\n\tIndexing enabled.\n"))
+        platform.fakeAdmin.outcome = .finished([0, 1])
+        let engine = Engine(platform: platform)
+        let store = temporaryStore()
+
+        let report = await engine.apply([
+            Change(id: "spotlight-index-off", turnOn: true),
+            Change(id: "analytics-off", turnOn: true),
+        ], store: store)
+
+        #expect(report.outcomes["spotlight-index-off"] == .done)
+        guard case .failed = report.outcomes["analytics-off"] else {
+            Issue.record("expected analytics-off to fail")
+            return
+        }
+        #expect(await store.value(for: "spotlight-index-off") != nil)
+        #expect(await store.value(for: "analytics-off") == nil)
+    }
+
+    @Test func missingLaunchAgentsAndMissingWallpaperAreUnavailable() async {
+        let platform = FakePlatform()
+        platform.missingFiles = [
+            "/System/Library/LaunchAgents/com.apple.photoanalysisd.plist",
+            Catalog.solidWallpaperDirectory + "/Space Gray.png",
+        ]
+        let engine = Engine(platform: platform)
+
+        guard case .unavailable = await engine.state(of: Catalog.item("photos-analysis-off")!) else {
+            Issue.record("expected photos-analysis-off to be unavailable when plist is missing")
+            return
+        }
+        guard case .unavailable = await engine.state(of: Catalog.item("solid-wallpaper")!) else {
+            Issue.record("expected solid-wallpaper to be unavailable when image is missing")
+            return
+        }
+    }
 }
 
 struct DisplayModeTests {
