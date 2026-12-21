@@ -37,14 +37,12 @@ struct OverviewView: View {
                                     .accessibilityLabel("Open \(pane.location) in System Settings")
                             }
                         } label: {
-                            if model.lastPreset == .appleDefaults, let pane = item.settingsPane {
-                                Text(pane.location)
-                                Text("System Settings › \(pane.location)")
-                            } else {
-                                Text(item.title)
-                                if let pane = item.settingsPane {
-                                    Text("System Settings › \(pane.location) — \(pane.instruction)")
-                                }
+                            Text(item.title)
+                            if let pane = item.settingsPane {
+                                // After Apple Defaults the instruction (how to turn it off) would point the wrong way.
+                                Text(model.lastPreset == .appleDefaults
+                                    ? "System Settings › \(pane.location)"
+                                    : "System Settings › \(pane.location) — \(pane.instruction)")
                             }
                         }
                     }
