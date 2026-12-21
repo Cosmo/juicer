@@ -191,6 +191,22 @@ enum Catalog {
             loses: "Search inside Mail, Notes, Messages and other apps", risk: .medium, level: .max,
             mechanism: .launchAgents(["com.apple.corespotlightd"]),
             note: "Contacts logs that it can't reach search for a few seconds after each start. That costs no measurable processor time. After turning this off again, the service starts when you next log in."),
+        Switch(
+            id: "spotlight-importers-off", title: "Stop Spotlight importers and semantic search", summary: "Stop remaining Spotlight knowledge, vector search and importer workers.",
+            category: .indexing,
+            saves: [.cpu, .memory, .io],
+            savesDetail: "Even with Spotlight indexing and corespotlightd off, spotlightknowledged, hybridsearchd and mdworker importers still consume CPU and memory.",
+            loses: "File-content importing and semantic search in Spotlight, Mail, Messages and Notes", risk: .medium, level: .max,
+            mechanism: .launchAgents([
+                "com.apple.spotlightknowledged", "com.apple.spotlightknowledged.importer",
+                "com.apple.spotlightknowledged.updater", "com.apple.hybridsearchd",
+                "com.apple.searchtoold", "com.apple.managedcorespotlightd",
+                "com.apple.corespotlightservice", "com.apple.coreimportd",
+                "com.apple.metadata.mdbulkimport", "com.apple.mdworker.shared",
+                "com.apple.mdworker.single.arm64", "com.apple.mdworker.mail",
+                "com.apple.mdworker.application",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
     ]
 
     // MARK: - Siri and Apple Intelligence
@@ -247,6 +263,32 @@ enum Catalog {
             savesDetail: "On a Pi 500+ these five services held about 248 MB and used 16 s of processor time at every start.",
             loses: "Siri Suggestions, app and contact predictions, Spotlight web suggestions and Significant Locations", risk: .medium, level: .max,
             mechanism: .launchAgents(["com.apple.duetexpertd", "com.apple.suggestd", "com.apple.knowledge-agent", "com.apple.parsecd", "com.apple.routined"]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "suggestions-more-off", title: "Stop proactive, Biome sync and ML helpers", summary: "Stop cross-device activity sync, proactive predictions and background ML jobs.",
+            category: .assistants,
+            saves: [.cpu, .memory, .network],
+            savesDetail: "Stops biomesyncd, ContextStoreAgent, proactive trackers, text understanding and background machine-learning runners.",
+            loses: "Proactive Focus and commute suggestions, Smart Replies, cross-device activity sync and background ML tasks", risk: .medium, level: .max,
+            mechanism: .launchAgents([
+                "com.apple.biomesyncd", "com.apple.ContextStoreAgent", "com.apple.parsec-fbf",
+                "com.apple.proactived", "com.apple.proactiveeventtrackerd", "com.apple.reversetemplated",
+                "com.apple.contacts.donation-agent", "com.apple.maps.destinationd", "com.apple.navd",
+                "com.apple.sensingpredictd", "com.apple.textunderstandingd",
+                "com.apple.mlhostd", "com.apple.mlruntimed",
+            ]),
+            note: "After turning this off again, the services start when you next log in."),
+        Switch(
+            id: "speech-translation-off", title: "Stop translation and dictation services", summary: "Stop on-device translation, keyboard Dictation and speech asset downloads.",
+            category: .assistants,
+            saves: [.memory, .cpu, .storage, .network],
+            savesDetail: "Stops translationd, DictationIM, corespeechd and speech model installers while leaving VoiceOver speech synthesis working.",
+            loses: "System and Safari translation, keyboard Dictation, Voice Control and Personal Voice", risk: .medium, level: .max,
+            mechanism: .launchAgents([
+                "com.apple.translationd", "com.apple.DictationIM", "com.apple.corespeechd",
+                "com.apple.speech.speechdatainstallerd", "com.apple.speechmaintenanced",
+                "com.apple.voicebankingd", "com.apple.languageassetd",
+            ]),
             note: "After turning this off again, the services start when you next log in."),
         Switch(
             id: "shortcuts-services-off", title: "Stop Shortcuts services", summary: "Shortcuts and automations stop running.",
