@@ -19,6 +19,21 @@ struct SettingsIcon: View {
     }
 }
 
+/// Juicer's own icon, as large as a SettingsIcon of the same size.
+struct AppIcon: View {
+    var size: CGFloat = 20
+
+    var body: some View {
+        // macOS leaves a margin for the shadow: the tile is 824 of the image's 1024 points.
+        Image(nsImage: NSApplication.shared.applicationIconImage)
+            .resizable()
+            .interpolation(.high)
+            .frame(width: size * 1024 / 824, height: size * 1024 / 824)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
 extension Category {
     var color: Color {
         switch self {
@@ -35,15 +50,14 @@ extension Category {
 }
 
 /// The header at the top of a pane: a large icon, the title and one sentence.
-struct PaneHeader: View {
-    let symbol: String
-    let color: Color
+struct PaneHeader<Icon: View>: View {
     let title: String
     let summary: String
+    @ViewBuilder let icon: Icon
 
     var body: some View {
         VStack(spacing: 8) {
-            SettingsIcon(symbol: symbol, color: color, size: 52)
+            icon
             Text(title)
                 .font(.title2.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)

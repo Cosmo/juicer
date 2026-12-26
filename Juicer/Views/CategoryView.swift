@@ -6,7 +6,9 @@ struct CategoryView: View {
     var body: some View {
         Form {
             Section {
-                PaneHeader(symbol: category.symbol, color: category.color, title: category.title, summary: category.summary)
+                PaneHeader(title: category.title, summary: category.summary) {
+                    SettingsIcon(symbol: category.symbol, color: category.color, size: 52)
+                }
             }
             Section {
                 ForEach(Catalog.items(in: category)) { item in

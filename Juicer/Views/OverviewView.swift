@@ -7,9 +7,9 @@ struct OverviewView: View {
     var body: some View {
         Form {
             Section {
-                PaneHeader(
-                    symbol: "bolt.fill", color: .orange, title: "Juicer",
-                    summary: "Turn off effects and background work that a Raspberry Pi can't spare.")
+                PaneHeader(title: "Juicer", summary: "Turn off effects and background work that a Raspberry Pi can't spare.") {
+                    AppIcon(size: 52)
+                }
             }
 
             Section {

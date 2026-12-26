@@ -15,7 +15,7 @@ struct ContentView: View {
                 Label {
                     Text("Juicer")
                 } icon: {
-                    SettingsIcon(symbol: "bolt.fill", color: .orange)
+                    AppIcon()
                 }
                 .tag(SidebarItem.overview)
 
