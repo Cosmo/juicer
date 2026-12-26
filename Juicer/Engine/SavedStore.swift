@@ -6,6 +6,10 @@ struct SavedPref: Codable, Hashable, Sendable {
     var currentHost: Bool
     /// nil when the key didn't exist.
     var value: PrefValue?
+
+    func isSameKey(as other: SavedPref) -> Bool {
+        domain == other.domain && key == other.key && currentHost == other.currentHost
+    }
 }
 
 /// The value a switch had before Juicer changed it.
@@ -18,6 +22,12 @@ enum SavedValue: Codable, Hashable, Sendable {
     case disabledAgents([String])
     case wallpapers([String])
     case displayMode(DisplayMode)
+
+    /// Adds preference keys the switch gained in a newer version of Juicer. Values already saved stay as they are.
+    func addingMissingPrefs(from current: SavedValue) -> SavedValue {
+        guard case .prefs(let saved) = self, case .prefs(let new) = current else { return self }
+        return .prefs(saved + new.filter { pref in !saved.contains { $0.isSameKey(as: pref) } })
+    }
 }
 
 /// Keeps saved values in Application Support so Apple Defaults can restore them after a relaunch.

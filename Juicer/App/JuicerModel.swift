@@ -11,6 +11,10 @@ final class JuicerModel {
     private(set) var states: [String: SwitchState] = [:]
     /// Switches Juicer turned on and can restore.
     private(set) var savedIDs: Set<String> = []
+    /// Switches that read as off but still have changes from Juicer to undo.
+    private(set) var partlyOnIDs: Set<String> = []
+    /// The partly-on switches the chosen preset turns off completely.
+    private var restoringIDs: Set<String> = []
     var desired: [String: Bool] = [:]
     private(set) var isLoading = false
     private(set) var isApplying = false
@@ -41,24 +45,34 @@ final class JuicerModel {
 
     private func reload() async {
         let engine = engine
+        let saved = await store.all()
         var fresh: [String: SwitchState] = [:]
+        var partlyOn: Set<String> = []
+        @Sendable func read(_ item: Switch) async -> (id: String, state: SwitchState, isPartlyOn: Bool) {
+            let state = await engine.state(of: item)
+            guard state == .off, let value = saved[item.id] else { return (item.id, state, false) }
+            return (item.id, state, await engine.hasChangesToUndo(item, saved: value))
+        }
         // Reading runs blocking processes, so only a few run at once to keep Swift's
         // cooperative threads free.
-        await withTaskGroup(of: (String, SwitchState).self) { group in
+        await withTaskGroup(of: (id: String, state: SwitchState, isPartlyOn: Bool).self) { group in
             var pending = Catalog.all[...]
             for _ in 0..<4 {
                 guard let item = pending.popFirst() else { break }
-                group.addTask { (item.id, await engine.state(of: item)) }
+                group.addTask { await read(item) }
             }
-            for await (id, state) in group {
-                fresh[id] = state
+            for await result in group {
+                fresh[result.id] = result.state
+                if result.isPartlyOn { partlyOn.insert(result.id) }
                 if let item = pending.popFirst() {
-                    group.addTask { (item.id, await engine.state(of: item)) }
+                    group.addTask { await read(item) }
                 }
             }
         }
         states = fresh
-        savedIDs = Set(await store.all().keys)
+        savedIDs = Set(saved.keys)
+        partlyOnIDs = partlyOn
+        restoringIDs = []
         desired = fresh.compactMapValues(\.isOn)
     }
 
@@ -71,7 +85,7 @@ final class JuicerModel {
 
     func isPending(_ item: Switch) -> Bool {
         guard let current = states[item.id]?.isOn, let wanted = desired[item.id] else { return false }
-        return current != wanted
+        return current != wanted || (!wanted && restoringIDs.contains(item.id))
     }
 
     var pendingChanges: [Change] {
@@ -91,6 +105,7 @@ final class JuicerModel {
         for item in Catalog.all where states[item.id]?.isOn != nil {
             if let value = target(preset, item) { desired[item.id] = value }
         }
+        restoringIDs = Set(Catalog.all.filter { partlyOnIDs.contains($0.id) && target(preset, $0) == false }.map(\.id))
         lastPreset = preset
         // Lite and Max list the manual switches they turn on; Apple Defaults lists all of them to undo.
         checklist = Catalog.all.filter { item in
@@ -109,7 +124,10 @@ final class JuicerModel {
         return Preset.allCases.first { preset in
             Catalog.all.allSatisfy { item in
                 guard let wanted = desired[item.id] else { return true }
-                if let value = target(preset, item) { return wanted == value }
+                if let value = target(preset, item) {
+                    let leftovers = !value && partlyOnIDs.contains(item.id) && !restoringIDs.contains(item.id)
+                    return wanted == value && !leftovers
+                }
                 // Apple Defaults also means nothing new is about to change.
                 return preset != .appleDefaults || wanted == states[item.id]?.isOn
             }
@@ -118,6 +136,7 @@ final class JuicerModel {
 
     func discard() {
         desired = states.compactMapValues(\.isOn)
+        restoringIDs = []
         checklist = []
         lastPreset = nil
     }

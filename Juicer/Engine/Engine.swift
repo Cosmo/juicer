@@ -175,9 +175,10 @@ struct Engine: Sendable {
     func revertSteps(_ item: Switch, saved: SavedValue?) -> Result<[Step], RevertProblem> {
         switch (item.mechanism, saved) {
         case (.prefs(let keys), .prefs(let values)):
-            return .success(keys.map { key in
-                let original = values.first { $0.domain == key.domain && $0.key == key.key && $0.currentHost == key.currentHost }
-                return .command(Self.restore(key, to: original?.value))
+            // A key without a saved entry was added in a newer version, so Juicer never changed it.
+            return .success(keys.compactMap { key in
+                guard let original = Self.original(of: key, in: values) else { return nil }
+                return .command(Self.restore(key, to: original.value))
             })
         case (.prefs(let keys), _):
             return .success(keys.map { .command(Self.restore($0, to: nil)) })
@@ -210,6 +211,31 @@ struct Engine: Sendable {
         }
     }
 
+    /// Whether a switch that reads as off still has changes from Juicer to undo. This happens when a newer
+    /// version adds services or keys to a switch that was turned on before the update.
+    func hasChangesToUndo(_ item: Switch, saved: SavedValue) async -> Bool {
+        switch (item.mechanism, saved) {
+        case (.launchAgents, .enabled(false)):
+            return false
+        case (.launchAgents(let labels), _):
+            var alreadyDisabled: [String] = []
+            if case .disabledAgents(let agents) = saved { alreadyDisabled = agents }
+            let disabled = disabledAgents()
+            return installedAgents(labels).contains { disabled.contains($0) && !alreadyDisabled.contains($0) }
+        case (.prefs(let keys), .prefs(let values)):
+            return keys.contains { key in
+                guard let original = Self.original(of: key, in: values), let current = readPref(key) else { return false }
+                return key.value.matches(current) && !(original.value.map(key.value.matches) ?? false)
+            }
+        default:
+            return false
+        }
+    }
+
+    private static func original(of key: PrefKey, in values: [SavedPref]) -> SavedPref? {
+        values.first { $0.domain == key.domain && $0.key == key.key && $0.currentHost == key.currentHost }
+    }
+
     // MARK: - Applying
 
     /// Saves current values, runs all admin commands behind one prompt, then the rest.
@@ -225,10 +251,12 @@ struct Engine: Sendable {
             }
             if change.turnOn {
                 var capturedNow = false
-                if await store.value(for: item.id) == nil, let saved = await capture(item) {
+                let earlier = await store.value(for: item.id)
+                if let current = await capture(item) {
+                    let saved = earlier?.addingMissingPrefs(from: current) ?? current
                     do {
-                        try await store.set(saved, for: item.id)
-                        capturedNow = true
+                        if saved != earlier { try await store.set(saved, for: item.id) }
+                        capturedNow = earlier == nil
                     } catch {
                         report.outcomes[item.id] = .failed("Couldn't save the current value: \(error.localizedDescription)")
                         continue
