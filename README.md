@@ -57,3 +57,7 @@ The bundle identifier is `com.devranuenal.juicer`.
 3. Set the level (`lite`, `max` or `optIn`), the risk, and the follow-up (Dock restart, Finder restart, relaunch, log out).
 4. Mark it `unverified` until it has been confirmed on macOS 26 or 27 (shown in the info popover as "Not yet confirmed on this version of macOS.").
 5. Run the tests. `CatalogTests` checks IDs, presets and admin flags.
+
+## License
+
+Juicer is available under the [MIT License](LICENSE).
