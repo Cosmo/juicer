@@ -4,6 +4,14 @@ Juicer frees CPU, GPU, disk I/O and network for apps when macOS runs on a Raspbe
 
 Switches that haven't been confirmed on macOS 26 or 27 carry a note in their info popover saying so.
 
+## Download
+
+1. Download **Juicer.zip** from the [latest release](https://github.com/Cosmo/juicer/releases/latest), open it and move Juicer to your Applications folder. It needs macOS 26 or later.
+2. Open Juicer. macOS blocks it the first time, because the app isn't notarized by Apple.
+3. Go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to Juicer.
+
+GitHub builds every release from the source code in this repository. After an update, you may have to allow Juicer in Full Disk Access again.
+
 ## Presets
 
 | Preset | What it does |
@@ -57,6 +65,10 @@ The bundle identifier is `com.devranuenal.juicer`.
 3. Set the level (`lite`, `max` or `optIn`), the risk, and the follow-up (Dock restart, Finder restart, relaunch, log out).
 4. Mark it `unverified` until it has been confirmed on macOS 26 or 27 (shown in the info popover as "Not yet confirmed on this version of macOS.").
 5. Run the tests. `CatalogTests` checks IDs, presets and admin flags.
+
+## Releasing
+
+Push a tag with the version, such as `v0.1`. [The release workflow](.github/workflows/release.yml) runs the tests, builds the app with that version and publishes it. Starting the workflow by hand on GitHub builds the app without publishing it.
 
 ## License
 
